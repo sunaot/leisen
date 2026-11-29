@@ -497,8 +497,8 @@ dev-eval の検索方式モード。同じ質問と正解文書に対して、�
 | 値 | システムプロンプト | ツール名 | 探索 LLM に渡す引数 |
 |---|---|---|---|
 | `simple`(既定。従来の近似) | initialize の instructions(`SERVER_INSTRUCTIONS`)をそのまま | `ask` / `feedback` | `question` だけ |
-| `librechat` | LibreChat v0.8.7 の MCP の instructions の定型文(`# MCP Server Instructions` …)。リファレンス構成は `startup: false` のため、instructions の位置に入るのは `true`(調査の記録 `research_notes/エージェント検索ハーネス設計調査/librechat_ui_prompt.md`) | `ask_mcp_leisen` / `feedback_mcp_leisen` | UI 側 LLM が書いた引数すべて(`leisen-ask serve` と同じ検証 `runOrchestratorTool` を通す。拒否されたら `ui_ask_rejected_<分類>` の失敗) |
-| `librechat-instructions` | 同じ定型文で、instructions の位置に `SERVER_INSTRUCTIONS`(`librechat.yaml` の `serverInstructions` に文字列を書いた場合) | 同上 | 同上 |
+| `librechat` | LibreChat v0.8.7 の MCP の instructions の定型文(`# MCP Server Instructions` …)。`serverInstructions: true` の場合で、`startup: false` のサーバーでは instructions の位置に入るのは `true`(調査の記録 `research_notes/エージェント検索ハーネス設計調査/librechat_ui_prompt.md`) | `ask_mcp_leisen` / `feedback_mcp_leisen` | UI 側 LLM が書いた引数すべて(`leisen-ask serve` と同じ検証 `runOrchestratorTool` を通す。拒否されたら `ui_ask_rejected_<分類>` の失敗) |
+| `librechat-instructions` | 同じ定型文で、instructions の位置に `SERVER_INSTRUCTIONS`(`librechat.yaml` の `serverInstructions` に文字列を書いた場合。現在のリファレンス構成) | 同上 | 同上 |
 
 どれもツールの説明とスキーマは `orchestratorToolDefinitions` のまま(LibreChat は加工しない)、利用者の発言 1 つだけを渡す(会話履歴なし)。LibreChat の再現は LibreChat の v0.8.7(コミット 9e74cc0e)のソースコードを読んで組み立てたもので、実機の LibreChat が送るリクエストとは突き合わせていない。LangChain がツール定義を API の形に変える部分、利用者のカスタム指示・artifacts・ファイル・メモリの文、`ask` がエラーを返したときの言い直しは再現していない。表の注記に種類を出し、トレースの `ui_question` に種類(`uiPrompt`)・ツール名・UI 側 LLM が書いた引数(`arguments`)・拒否の分類(`rejectedErrorClass`)を書く
 
