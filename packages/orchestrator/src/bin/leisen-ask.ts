@@ -28,7 +28,7 @@
  *   探索の設定にする。--max-iterations が優先)。省略すると既定の設定で動く。citedDocIds の
  *   記録方針は Gateway がかける(ADR-019 決定5)ため、ここでは読まない。--json の searchesTried に
  *   query と filters を載せるのは、--config で永続化できないソース(Slack 系)がないと確かめられた
- *   ときだけ(--config がなければ除く。不変条件7、ADR-026 決定5)
+ *   ときだけ(--config がなければ除く。不変条件7、ADR-027 決定5)
  * - --explore-prompt explore.v3|explore.v4 と --search-feedback on|off は開発・評価用(T-024 の
  *   v3 / v4 の比較。dev-eval の `--` 以降に渡す。既定は explore.v4 で、2026-11-26 に v3 から
  *   上げた)。本番で版を切り替えさせないため、NODE_ENV=production では引数の不備として拒否する
@@ -513,7 +513,7 @@ export async function runCli(
   let settings: OrchestratorSettingsInput = {};
   // --json の searchesTried に query と filters を載せるのは、--config で永続化できないソース
   // (Slack 系)がないと確かめられたときだけ。--config がない(Gateway の構成を確かめられない)
-  // ときと、永続化できないソースが有効なときは除く(安全側。ADR-026 決定5、不変条件7)
+  // ときと、永続化できないソースが有効なときは除く(安全側。ADR-027 決定5、不変条件7)
   let omitSearchQueries = true;
   if (args.config !== undefined) {
     try {

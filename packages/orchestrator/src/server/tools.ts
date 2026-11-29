@@ -8,10 +8,10 @@
  * トランスポートと認証の前段(preflight)は http.ts にある(Gateway の proxy/ と同じ分け方)。
  *
  * - ツールは ask と feedback の2つだけ(決定1)。ask は question が必須で、userMessage / context /
- *   keepTerms / sources / period / depth は省略可能(ADR-026 決定1)。上限超過・有効でない sourceId・
+ *   keepTerms / sources / period / depth は省略可能(ADR-027 決定1)。上限超過・有効でない sourceId・
  *   未知の引数は固定文言で拒否する(値をエコーしない)
  * - retentionClass が non_persistable なら、structuredContent と text の searchesTried から query と
- *   filters を除く(ADR-026 決定5、不変条件7)
+ *   filters を除く(ADR-027 決定5、不変条件7)
  * - 利用者に返す文言は固定文言(入力値・URL・トークン・例外メッセージをエコーしない)。
  *   正規化コード(errorClass)は structuredContent に載せる
  * - ask: 質問長 → 同時実行 → run(利用者のトークンで Gateway に接続するクライアント)→
@@ -140,7 +140,7 @@ export interface ToolContext {
   /** feedback の申告の期限(ms、既定 FEEDBACK_TIMEOUT_MS) */
   readonly feedbackTimeoutMs?: number;
   /**
-   * ask の sources に指定できるソース(--config で有効なコネクタの sourceId。ADR-026 決定1)。
+   * ask の sources に指定できるソース(--config で有効なコネクタの sourceId。ADR-027 決定1)。
    * 省略時は形だけを検証し、有効なソースかは Orchestrator が Gateway の公開するソースで確かめる
    */
   readonly knownSourceIds?: readonly string[];
@@ -182,7 +182,7 @@ export const toolErrorStructuredContentSchema = z.strictObject({
 });
 
 /**
- * ask の引数(ADR-026 決定1)。question 以外は省略可能。長さ・件数の上限と有効なソースは
+ * ask の引数(ADR-027 決定1)。question 以外は省略可能。長さ・件数の上限と有効なソースは
  * runAsk(checkAskExtras)で検証する(上限ごとに固定文言で拒否するため)。
  */
 const askArgsSchema = z.strictObject({
@@ -382,7 +382,7 @@ export const FEEDBACK_NOT_ACCEPTED_TEXT =
 export const CONFIG_MISMATCH_TEXT =
   "このサーバーの設定と Gateway が公開しているデータソースが一致しないため、処理を中止しました。管理者に連絡してください。";
 
-/** ask の追加の引数が上限を超えた(値はエコーしない。ADR-026 決定1・6)。 */
+/** ask の追加の引数が上限を超えた(値はエコーしない。ADR-027 決定1・6)。 */
 export function argumentsTooLongText(maxQuestionChars: number): string {
   return `ツールの引数が上限を超えています(userMessage は ${maxQuestionChars} 文字まで、context は ${MAX_CONTEXT_CHARS} 文字まで、keepTerms は ${MAX_KEEP_TERMS} 個・各 ${MAX_KEEP_TERM_CHARS} 文字まで)。`;
 }
@@ -490,7 +490,7 @@ export function askOutcomeFromAnswer(
   retentionClass: RetentionClass,
 ): ToolOutcome {
   // 永続化できないソース(Slack)が有効な構成では、試した検索から query と filters を除く
-  // (UI の履歴に残るため。ADR-026 決定5、不変条件7)。text の「探した範囲」も同じ値から作る
+  // (UI の履歴に残るため。ADR-027 決定5、不変条件7)。text の「探した範囲」も同じ値から作る
   const answer = retentionClass === "non_persistable" ? withoutSearchQueries(original) : original;
   const structuredContent: AskStructuredContent = {
     ...answer,
@@ -555,7 +555,7 @@ type CheckedExtras =
   | { readonly ok: false; readonly outcome: ToolOutcome };
 
 /**
- * ask の追加の引数の上限と有効なソースを検証する(ADR-026 決定1)。拒否は固定文言で、値を
+ * ask の追加の引数の上限と有効なソースを検証する(ADR-027 決定1)。拒否は固定文言で、値を
  * エコーしない(決定6)。前後の空白を除き、空の文字列・空の配列は省略と同じに扱う。
  */
 function checkAskExtras(args: z.infer<typeof askArgsSchema>, context: ToolContext): CheckedExtras {

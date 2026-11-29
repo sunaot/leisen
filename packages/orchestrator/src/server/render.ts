@@ -5,7 +5,7 @@
  *
  *   {本文(Answer.answer。無害化済みで URL を含まない)}
  *
- *   ## 探した範囲(outcome が resolved 以外で、試した検索があるときだけ。ADR-026 決定3)
+ *   ## 探した範囲(outcome が resolved 以外で、試した検索があるときだけ。ADR-027 決定3)
  *   - `{sourceId}` `{query}` → {結果}
  *
  *   ## 出典
@@ -240,7 +240,7 @@ function noticeFor(answer: Answer, body: string): string | undefined {
   return answer.outcome === "error" ? ERROR_NOTICE : UNRESOLVED_NOTICE;
 }
 
-/** 「探した範囲」節の見出し(ADR-026 決定3)。 */
+/** 「探した範囲」節の見出し(ADR-027 決定3)。 */
 export const SEARCHED_SCOPE_HEADING = "## 探した範囲";
 /** 「探した範囲」に載せる検索の数の上限(先頭から。超えた分は件数だけを書く)。 */
 export const MAX_SHOWN_SEARCHES_TRIED = 20;
@@ -268,7 +268,7 @@ function searchTriedLine(tried: SearchTried): string {
 }
 
 /**
- * 「探した範囲」節(outcome が resolved 以外で、試した検索があるときだけ。ADR-026 決定3)。
+ * 「探した範囲」節(outcome が resolved 以外で、試した検索があるときだけ。ADR-027 決定3)。
  * ソースと query の一覧で、利用者が別の語で探し直すかを判断する材料にする。query は探索 LLM が
  * 送った値で、コードスパンに入れて Markdown として解釈させない。query がない(永続化できない
  * ソースが有効な構成)ときはソースと結果だけを書く。

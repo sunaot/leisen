@@ -130,7 +130,7 @@ export class Gateway {
   private readonly rawQueryStore: RawQueryStore | undefined;
   /**
    * search のクエリ原文を生クエリ表に書いてよい構成か。永続化できないソース(Slack)が有効な
-   * 構成では、どのソースへの検索でも書かない(digest だけ残す。ADR-026 決定5、不変条件7)
+   * 構成では、どのソースへの検索でも書かない(digest だけ残す。ADR-027 決定5、不変条件7)
    */
   private readonly recordsRawSearchQuery: boolean;
   private readonly registry = new Map<string, RegistryEntry>();
@@ -353,7 +353,7 @@ export class Gateway {
     // は上で永続化済みのため、原文の保存失敗はfailureModeの対象にしない
     // (queryDigestは監査側に残り、失われるのはT-014の原文参照のみ)
     // 永続化できないソースが有効な構成では書かない(検索語に Slack の結果に出た語が入りうる。
-    // Gateway は run の状態を持たないため構成単位で判定する。ADR-026 決定5)
+    // Gateway は run の状態を持たないため構成単位で判定する。ADR-027 決定5)
     if (call.tool === "search" && this.rawQueryStore && this.recordsRawSearchQuery) {
       try {
         await this.rawQueryStore.append({
@@ -492,7 +492,7 @@ export class Gateway {
 // - describe の searchSpec(v0.7、ADR-017 追補 1)は、コネクタの describe の戻り値からは取らず
 //   (戻り値の searchSpec は捨てる)、起動時に読んで検査した静的な宣言の値だけを付ける。
 //   v0.6 のプラグインが返す searchProfile(describe)と notices(search)は、既知のフィールドだけ
-//   から組み立て直すため落ちる(ADR-027 追補 2 確認事項2)
+//   から組み立て直すため落ちる(ADR-026 追補 2 確認事項2)
 // 射影後の値は文字列・数値・配列・プレーンオブジェクトだけで構成される。
 
 const ANCHOR_KINDS: Readonly<Record<HitAnchor["kind"], true>> = {

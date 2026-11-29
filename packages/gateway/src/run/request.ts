@@ -33,7 +33,7 @@ export const DEFAULT_RUN_REQUEST_LIMITS: RunRequestLimits = {
 };
 
 /**
- * `ask` の追加の引数のうち run API で申告するもの(ADR-026 決定1・4)の上限。Orchestrator の
+ * `ask` の追加の引数のうち run API で申告するもの(ADR-027 決定1・4)の上限。Orchestrator の
  * `ask` の上限と同じ値(context 1,000 字、keepTerms 10 個 × 100 字)。userMessage の上限は
  * maxQuestionChars と同じ。
  */
@@ -43,7 +43,7 @@ export const RUN_QUESTION_KEEP_TERM_MAX_CHARS = 100;
 
 /**
  * `POST /runs` の本文。question に加えて、`ask` の入力のうち文字列を含む引数(userMessage /
- * context / keepTerms。ADR-026 決定4)を受ける。どれも上限をかける(決定4: run API の上限は
+ * context / keepTerms。ADR-027 決定4)を受ける。どれも上限をかける(決定4: run API の上限は
  * 追加の引数を含めた大きさにかける。本文全体のバイト数の上限は HTTP 層)。
  */
 export function startRunRequestSchema(limits: RunRequestLimits = DEFAULT_RUN_REQUEST_LIMITS) {
@@ -73,7 +73,7 @@ export interface RunQuestion {
 }
 
 /**
- * 申告された質問を正規化した JSON にする(ADR-026 決定4、ADR-019 への追補)。キーを辞書順に
+ * 申告された質問を正規化した JSON にする(ADR-027 決定4、ADR-019 への追補)。キーを辞書順に
  * 並べ、空白を含まない(JSON.stringify の既定)。省略された引数のキーは出さない。生クエリ表の
  * rawQuery と、AnswerRun の最終質問 digest(sha256)はこの文字列から作る。追加の引数がない
  * 呼び出しも `{"question":"…"}` の形になる(昇格判定レポートは常に JSON として読める)。

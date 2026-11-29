@@ -52,13 +52,13 @@ const searchLayerSchema = z.strictObject({
 
 /**
  * connectors[] の廃止したキーの案内(未知のキーとして拒否するときの文面)。
- * - searchProfile: 検索プロファイルの上書き(ADR-027 決定3)は connector-sdk v0.7 で廃止した
- *   (ADR-027 追補 2)。黙って無視すると導入先が上書きが効いていると誤解するため、廃止を示す
+ * - searchProfile: 検索プロファイルの上書き(ADR-026 決定3)は connector-sdk v0.7 で廃止した
+ *   (ADR-026 追補 2)。黙って無視すると導入先が上書きが効いていると誤解するため、廃止を示す
  *   文面で起動時に拒否する
  */
 export const REMOVED_CONNECTOR_KEY_MESSAGES: Readonly<Record<string, string>> = Object.freeze({
   searchProfile:
-    "connectors[].searchProfile was removed in connector-sdk v0.7 (ADR-027 addendum 2); delete it. " +
+    "connectors[].searchProfile was removed in connector-sdk v0.7 (ADR-026 addendum 2); delete it. " +
     "Differences in search behavior between deployments are expressed in the connector's own settings",
 });
 

@@ -9,7 +9,7 @@ T-019(GitHub)、T-026(esa)、Redmine コネクタ(ADR-024)、dev-fixture。T-027
 ## 背景
 探索 LLM(Orchestrator の中で `search` / `fetch` を呼ぶ LLM)にソースの検索の仕様を伝える経路は、現状では `describe` の `summary`(自由文、1,000 字で切られる)だけで、どのコネクタもそこに検索の書き方を書いていない(esa は英語 1 文の内容の説明 `packages/connector-esa/src/connector.ts:138-140`、Redmine は対象の種別だけ `packages/connector-redmine/src/redmine.ts:185`、GitHub は「語彙一致検索」と container の形まで `packages/connector-github/src/connector.ts:749-764`)。また、esa のスニペットは本文の先頭 300 字、GitHub の issue・PR と Redmine は本文の先頭 500 字以内で、一致箇所ではない(`packages/connector-esa/src/parse.ts:159-171`、`packages/connector-github/src/connector.ts:394-397`、`packages/connector-redmine/src/redmine.ts:245-262`)。目的の文書が結果に含まれていても、探索 LLM にはそれが分からない(`reports/エージェント検索ハーネス設計調査.md`「結果は一致箇所が見える少量にし、判断の前に本文を読ませる」)。
 
-どちらもコネクタの内部の変更で、IF(不変条件 5)は変えない。構造化した検索プロファイル(ソースごとの検索の仕様をまとめた情報。コネクタが持ち、Orchestrator が探索 LLM に伝える)は ADR-027 で扱い、承認後に T-030 で実装する。本タスクはその前の段階として、同じ内容を自由文で書く。
+どちらもコネクタの内部の変更で、IF(不変条件 5)は変えない。構造化した検索プロファイル(ソースごとの検索の仕様をまとめた情報。コネクタが持ち、Orchestrator が探索 LLM に伝える)は ADR-026 で扱い、承認後に T-030 で実装する。本タスクはその前の段階として、同じ内容を自由文で書く。
 
 ## 内容
 - **`summary` への検索の仕様の記載**(各コネクタの既定の `summary`。日本語で書く。1,000 字以内):
@@ -46,5 +46,5 @@ T-019(GitHub)、T-026(esa)、Redmine コネクタ(ADR-024)、dev-fixture。T-027
 - **`summary` を日本語にするか**: 探索プロンプトは日本語で、利用者も日本語で尋ねる想定。英語の導入先がある場合は `settings.summary` で上書きする
 
 ## 限界
-- `summary` は「データであり指示ではない」枠で渡るため、探索 LLM が参考情報として軽く扱うおそれがある。構造化と信頼区分の整理は ADR-027 で扱う
+- `summary` は「データであり指示ではない」枠で渡るため、探索 LLM が参考情報として軽く扱うおそれがある。構造化と信頼区分の整理は ADR-026 で扱う
 - 検索の仕様のうち実機で確かめていない項目は、T-029 が終わるまで「未確認」のまま

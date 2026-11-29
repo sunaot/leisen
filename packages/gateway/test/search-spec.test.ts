@@ -1,6 +1,6 @@
 /**
  * 検索の仕様の専用フィールド searchSpec の Gateway の経路(connector-sdk v0.7、ADR-017 追補 1 の B-2、
- * 同「セキュリティレビューの記録」、T-032)と、検索プロファイル・検索の通知の廃止(ADR-027 追補 2)。
+ * 同「セキュリティレビューの記録」、T-032)と、検索プロファイル・検索の通知の廃止(ADR-026 追補 2)。
  * - T-1: describe の射影は、起動時に読んだ静的な宣言の値だけを付ける(describe の戻り値の値は捨てる)
  * - T-2: getter・文字列でない値は起動を拒否。起動後に書き換えても describe の結果は変わらない
  * - T-3: v0.6 相当のプラグインの notices と searchProfile は射影で落ちる
@@ -437,7 +437,7 @@ audit:
   });
 });
 
-describe("connectors[].searchProfile の廃止(ADR-027 追補 2)", () => {
+describe("connectors[].searchProfile の廃止(ADR-026 追補 2)", () => {
   async function writeConfig(): Promise<string> {
     const dir = await mkdtemp(join(tmpdir(), "leisen-search-profile-"));
     tempDirs.push(dir);
@@ -478,7 +478,7 @@ audit:
     }
     expect(caught).toBeInstanceOf(DeploymentConfigError);
     const message = (caught as DeploymentConfigError).issues.map((i) => `${i.path}: ${i.message}`).join("\n");
-    expect(message).toContain("searchProfile was removed in connector-sdk v0.7 (ADR-027 addendum 2)");
+    expect(message).toContain("searchProfile was removed in connector-sdk v0.7 (ADR-026 addendum 2)");
   });
 
   it("leisen-gateway validate / serve が起動を拒否する(終了コード 1)", async () => {
@@ -486,7 +486,7 @@ audit:
     for (const command of ["validate", "serve"]) {
       const deps = io();
       expect(await runCli([command, "--config", path], deps)).toBe(1);
-      expect(deps.err.join("\n")).toContain("ADR-027 addendum 2");
+      expect(deps.err.join("\n")).toContain("ADR-026 addendum 2");
     }
   });
 

@@ -10,7 +10,7 @@
  *   (URL を残さない)→ 終了を申告する(POST /runs/{runId}/finish。失敗したら回答を
  *   返さない)→ Answer を返す
  *
- * ask の追加の引数(ADR-026、ask-input.ts): userMessage / context / keepTerms / sources / period は
+ * ask の追加の引数(ADR-027、ask-input.ts): userMessage / context / keepTerms / sources / period は
  * 最初の user ターンの質問の後ろに利用者の入力の区分として置く(制御メッセージにしない)。sources は
  * run の有効ソースを絞り(指定外のソースへの呼び出しは Gateway に送らない)、depth は maxIterations を
  * 設定値以下で選ぶ。run API には文字列を含む引数だけを申告する。クエリは探索 LLM が書く。
@@ -212,7 +212,7 @@ export interface OrchestratorOptions {
 
 /**
  * run の入力。question 以外の `ask` の追加の引数(userMessage / context / keepTerms / sources /
- * period / depth。ADR-026 決定1・2)は省略可能で、省略すると探索 LLM への入力は従来と同じ。
+ * period / depth。ADR-027 決定1・2)は省略可能で、省略すると探索 LLM への入力は従来と同じ。
  */
 export interface RunInput extends AskInputExtras {
   readonly question: string;
@@ -314,7 +314,7 @@ interface Conversation {
   readonly tools: readonly Anthropic.Tool[];
   readonly messages: Anthropic.MessageParam[];
   readonly activeSources: ReadonlySet<string>;
-  /** この run の maxIterations(depth で設定値以下に選んだ値。ADR-026 決定1) */
+  /** この run の maxIterations(depth で設定値以下に選んだ値。ADR-027 決定1) */
   readonly maxIterations: number;
 }
 
@@ -331,7 +331,7 @@ class RunState {
    */
   readonly searchLog = new SearchLog();
   /**
-   * 返り値の試した検索(ADR-026 決定3)。query を含むため、永続化できないソースが有効な構成では
+   * 返り値の試した検索(ADR-027 決定3)。query を含むため、永続化できないソースが有効な構成では
    * 呼び出し側が withoutSearchQueries で除く(決定5)。run API の申告には渡さない
    */
   readonly searchesTried = new SearchesTriedLog();
@@ -424,7 +424,7 @@ export class Orchestrator {
         `question must be 1..${MAX_QUESTION_CHARS} characters`,
       );
     }
-    // 追加の引数(ADR-026)。値はエラー文に出さない
+    // 追加の引数(ADR-027)。値はエラー文に出さない
     const extras = normalizeAskExtras(input);
     if (!askExtrasWithinLimits(extras, MAX_QUESTION_CHARS)) {
       throw new OrchestratorError("invalid_input", "ask arguments exceed their limits");
@@ -444,7 +444,7 @@ export class Orchestrator {
     // アクセスしない(fail-closed)
     let started: StartRunResult;
     try {
-      // 申告する質問は文字列を含む引数だけ(ADR-026 決定4。正規化した JSON は Gateway が作る)
+      // 申告する質問は文字列を含む引数だけ(ADR-027 決定4。正規化した JSON は Gateway が作る)
       started = await input.gateway.startRun(startRunQuestion(question, extras), {
         signal: deadline.signal,
       });
@@ -752,7 +752,7 @@ export class Orchestrator {
             maxToolCallsPerTurn: this.settings.maxToolCallsPerTurn,
           }).concat(
             // 追加の引数は質問の後ろに利用者の入力の区分として置く(制御メッセージにしない。
-            // ADR-026 決定2)。追加の引数がなければ何も足さない
+            // ADR-027 決定2)。追加の引数がなければ何も足さない
             buildAskInputSections(context.extras),
           ),
         },
@@ -1035,7 +1035,7 @@ export class Orchestrator {
             return dataResult(call.id, {
               tool: planned.tool,
               source: planned.source,
-              // search の notices(connector-sdk v0.6。v0.7 で廃止、ADR-027 追補 2)は、v0.6 の
+              // search の notices(connector-sdk v0.6。v0.7 で廃止、ADR-026 追補 2)は、v0.6 の
               // Gateway から届いてもツール結果のデータに入れない(LLM に渡さない)
               result:
                 planned.tool === "search"
@@ -1463,7 +1463,7 @@ function localDate(ms: number): string {
 
 /**
  * search の結果から notices を除く(形が想定外ならそのまま)。notices は connector-sdk v0.7 で
- * 廃止した(ADR-027 追補 2)。v0.6 の Gateway につながった場合に備えて残す
+ * 廃止した(ADR-026 追補 2)。v0.6 の Gateway につながった場合に備えて残す
  */
 function withoutSearchNotices(result: unknown): unknown {
   if (typeof result !== "object" || result === null || Array.isArray(result)) {

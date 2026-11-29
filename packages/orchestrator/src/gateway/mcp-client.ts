@@ -214,7 +214,7 @@ export class McpGatewayClient implements GatewayClient {
     input: StartRunQuestion,
     options: GatewayCallOptions = {},
   ): Promise<StartRunResult> {
-    // 文字列を含む ask の引数だけを申告する(ADR-026 決定4。正規化した JSON は Gateway が作る)
+    // 文字列を含む ask の引数だけを申告する(ADR-027 決定4。正規化した JSON は Gateway が作る)
     const body = await this.#postRuns(
       this.#runsUrl,
       {

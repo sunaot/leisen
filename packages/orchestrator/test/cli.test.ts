@@ -392,7 +392,7 @@ describe("leisen-ask: 利用者の束縛(H1)と --config", () => {
     expect(lastAnswerRun(harness)).toMatchObject({ finalOutcome: "resolved", citedDocIds: ["alpha:doc-expense-policy"] });
   });
 
-  it("--config で Slack が有効なら、--json の searchesTried に query を載せない(ADR-026 決定5、不変条件7)", async () => {
+  it("--config で Slack が有効なら、--json の searchesTried に query を載せない(ADR-027 決定5、不変条件7)", async () => {
     const harness = await setup();
     const config = await writeDeployment(
       DEPLOYMENT_YAML.replace("audit:", "  - id: slack\n    kind: slack-rts\naudit:"),
@@ -432,7 +432,7 @@ describe("leisen-ask: 利用者の束縛(H1)と --config", () => {
     expect(USAGE).toContain("--config で永続化できないソース(Slack 系)がないと確かめられたときだけ");
   });
 
-  it("--config で Slack が無効なら、--json の searchesTried に query を載せる(ADR-026 決定3)", async () => {
+  it("--config で Slack が無効なら、--json の searchesTried に query を載せる(ADR-027 決定3)", async () => {
     const harness = await setup();
     const config = await writeDeployment(DEPLOYMENT_YAML);
     const { out, io } = capture();

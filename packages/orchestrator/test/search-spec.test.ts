@@ -1,6 +1,6 @@
 /**
  * 検索の仕様の専用フィールド searchSpec の Orchestrator 側(connector-sdk v0.7、ADR-017 追補 1、
- * 同「セキュリティレビューの記録」、T-032)と、検索プロファイル・検索の通知の廃止(ADR-027 追補 2)。
+ * 同「セキュリティレビューの記録」、T-032)と、検索プロファイル・検索の通知の廃止(ADR-026 追補 2)。
  *
  * - sourceBriefFromDescribe: SDK の checkSearchSpec に通った値だけを持ち、違反は規則の名前だけ残す
  * - T-5: 拒否する文字・見出しの変種・長さの境界(Orchestrator 側)

@@ -422,7 +422,7 @@ describe("audit logging (acceptance: exactly one record per request)", () => {
     expect(JSON.stringify(sink.records[0])).not.toContain("社内の秘密の質問");
   });
 
-  it("Slack が有効な構成では、どのソースへの search のクエリ原文も生クエリ表に書かず digest だけを残す(ADR-026 決定5、不変条件7)", async () => {
+  it("Slack が有効な構成では、どのソースへの search のクエリ原文も生クエリ表に書かず digest だけを残す(ADR-027 決定5、不変条件7)", async () => {
     const rawQueryStore = new InMemoryRawQueryStore();
     const sink = new CollectingAuditSink();
     const config = testConfig({

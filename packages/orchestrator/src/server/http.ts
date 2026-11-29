@@ -420,7 +420,7 @@ async function serveMcpRequest(
       ? { createGatewayClient: deps.createGatewayClient }
       : {}),
     ...(deps.feedbackTimeoutMs !== undefined ? { feedbackTimeoutMs: deps.feedbackTimeoutMs } : {}),
-    // ask の sources に指定できるソース(ADR-026 決定1。有効なソースの一覧は利用者によらない)
+    // ask の sources に指定できるソース(ADR-027 決定1。有効なソースの一覧は利用者によらない)
     ...(deps.sourcePolicy !== undefined
       ? { knownSourceIds: deps.sourcePolicy.knownSourceIds }
       : {}),

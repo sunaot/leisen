@@ -43,10 +43,10 @@ import { FakeGatewayClient, describeOk } from "./helpers/fake-gateway.js";
 
 // ---------------------------------------------------------------------------
 // ask の description と instructions(UI 側 LLM への入力側の指示。T-024 で入れ、T-031 で
-// ADR-026 の引数に合わせて改訂した。引数の検証は ask-input.test.ts)
+// ADR-027 の引数に合わせて改訂した。引数の検証は ask-input.test.ts)
 // ---------------------------------------------------------------------------
 
-describe("ask の引数の書き方(ADR-026 決定1: question は必須のまま、追加の引数は省略可能)", () => {
+describe("ask の引数の書き方(ADR-027 決定1: question は必須のまま、追加の引数は省略可能)", () => {
   const [ask] = orchestratorToolDefinitions({ maxQuestionChars: 4000 });
 
   it("必須の引数は question だけのまま(追加の引数は省略可能)", () => {
@@ -763,7 +763,7 @@ describe("不変条件7: 試した query の一覧は制御メッセージ(揮�
     );
     // 制御メッセージには載る(揮発。LLM への入力だけ)
     expect(JSON.stringify(llm.requests.at(-1)?.messages)).toContain(marker);
-    // 返り値の searchesTried には載る(ADR-026 決定3)。それ以外(本文・warnings)には載らず、
+    // 返り値の searchesTried には載る(ADR-027 決定3)。それ以外(本文・warnings)には載らず、
     // 永続化できないソースが有効な構成では withoutSearchQueries で除く(決定5。server-ask-input.test.ts)
     const { searchesTried, ...rest } = answer;
     expect(JSON.stringify(searchesTried)).toContain(marker);

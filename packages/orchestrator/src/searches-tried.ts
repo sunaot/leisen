@@ -1,5 +1,5 @@
 /**
- * 返り値の「試した検索」(ADR-026 決定3、T-031)の集計。
+ * 返り値の「試した検索」(ADR-027 決定3、T-031)の集計。
  *
  * 探索 LLM が呼び、Gateway に送った search を応答内の順に記録する(Gateway に送らなかった
  * 呼び出し = 未接続ソース宛て・件数の上限超過などは載せない)。材料は Orchestrator が受け取った
@@ -10,7 +10,7 @@
  *   文書)から数える。総件数・未認可候補の件数は扱わない(ADR-012。Orchestrator は持たない)
  *
  * query と filters は探索 LLM が送った値の写し。永続化できないソース(Slack)が有効な構成では
- * 呼び出し側が withoutSearchQueries(answer.ts)で除く(ADR-026 決定5)。
+ * 呼び出し側が withoutSearchQueries(answer.ts)で除く(ADR-027 決定5)。
  */
 import type { SearchTried } from "./answer.js";
 import type { ToolObservation } from "./search-feedback.js";

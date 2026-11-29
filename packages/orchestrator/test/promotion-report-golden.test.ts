@@ -5,7 +5,7 @@
  * フィードバックし、別の run を開始したまま終わらせず、Gateway を再起動して finish を再送したあと、
  * 昇格判定レポート(leisen-promotion-report)で Gateway の audit.jsonl を 1 つ読んで集計する:
  * - run が集計される(run > 0)、失敗クエリに質問原文が表示される(ask の入力を正規化した JSON。
- *   キーは辞書順。digest もその JSON から作る。ADR-026 決定4、T-031)
+ *   キーは辞書順。digest もその JSON から作る。ADR-027 決定4、T-031)
  * - フィードバックが Gateway の再起動と finish の再送のあとも残る(部分レコードは消えない)
  * - finish のない期限切れの run が「放棄」と数えられる
  * 秘密情報の実値は使わない(不変条件6)。
@@ -35,10 +35,10 @@ import {
 
 const QUESTION = "有給休暇の繰越は何日までですか?";
 const ABANDONED_QUESTION = "終了を申告しない run の質問";
-/** ask の追加の引数(ADR-026)。run API には文字列を含む引数だけが申告される */
+/** ask の追加の引数(ADR-027)。run API には文字列を含む引数だけが申告される */
 const USER_MESSAGE = "有給の繰越って何日まで?";
 const KEEP_TERMS = ["有給", "繰越"];
-/** 生クエリ表に書かれる質問(ask の入力を正規化した JSON。キーは辞書順、空白なし。ADR-026 決定4) */
+/** 生クエリ表に書かれる質問(ask の入力を正規化した JSON。キーは辞書順、空白なし。ADR-027 決定4) */
 const RECORDED_QUESTION = `{"keepTerms":["有給","繰越"],"question":"${QUESTION}","userMessage":"${USER_MESSAGE}"}`;
 /** Gateway と Orchestrator の時計: 実時刻の 1 時間前に固定する(レポート時点で runId の有効期間 600 秒が過ぎている) */
 const T0 = Date.now() - 60 * 60 * 1000;
@@ -162,7 +162,7 @@ describe("Gateway + Orchestrator + 昇格判定レポート(ゴールデン)", (
       userMismatchWarnings: [],
     });
     expect(body["failedQueries"]).toEqual([
-      // 質問原文は ask の入力を正規化した JSON(ADR-026 決定4)
+      // 質問原文は ask の入力を正規化した JSON(ADR-027 決定4)
       expect.objectContaining({ runId: answer.runId, status: "available", rawQuery: RECORDED_QUESTION, searchedSources: ["alpha"] }),
     ]);
     expect(body["sourceStats"]).toEqual([

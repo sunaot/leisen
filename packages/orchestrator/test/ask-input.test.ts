@@ -1,8 +1,8 @@
 /**
- * T-031(ADR-026): ask の追加の引数と、返り値の「試した検索」(searchesTried)。
+ * T-031(ADR-027): ask の追加の引数と、返り値の「試した検索」(searchesTried)。
  *
  * 優先して固定するもの:
- * - 不変条件7(ADR-026 決定5): 永続化できないソース(Slack)が有効な構成(retentionClass:
+ * - 不変条件7(ADR-027 決定5): 永続化できないソース(Slack)が有効な構成(retentionClass:
  *   non_persistable)では、structuredContent と text の searchesTried / 探した範囲に query・filters
  *   を載せない
  * - 後方互換: 追加の引数を省いた ask({ question }) は、同じ版の探索プロンプトなら探索 LLM への
@@ -201,7 +201,7 @@ const SLACK_MARKER = "general-チャンネルZQX";
 // 不変条件7(最優先): 永続化できないソースが有効な構成
 // ---------------------------------------------------------------------------
 
-describe("Slack(永続化できないソース)が有効な構成での searchesTried(ADR-026 決定5、不変条件7)", () => {
+describe("Slack(永続化できないソース)が有効な構成での searchesTried(ADR-027 決定5、不変条件7)", () => {
   async function slackRun(outcome: "resolved" | "unresolved") {
     const { answer, failureReason } = await runWith([
       () =>
@@ -242,7 +242,7 @@ describe("Slack(永続化できないソース)が有効な構成での searches
     },
   );
 
-  it("persistable では query と filters を載せる(ADR-026 決定3)", async () => {
+  it("persistable では query と filters を載せる(ADR-027 決定3)", async () => {
     const { answer, failureReason } = await slackRun("unresolved");
     const result = askOutcomeFromAnswer(answer, failureReason, "persistable");
     expect(result.structuredContent["searchesTried"]).toEqual([
@@ -404,7 +404,7 @@ function localDate(ms: number): string {
 // 引数の検証
 // ---------------------------------------------------------------------------
 
-describe("ask の引数の検証(ADR-026 決定1・6)", () => {
+describe("ask の引数の検証(ADR-027 決定1・6)", () => {
   const SECRET = "利用者が入力した値SECRETZQ";
 
   it.each([
@@ -482,7 +482,7 @@ describe("ask の引数の検証(ADR-026 決定1・6)", () => {
 // 探索 LLM への入力
 // ---------------------------------------------------------------------------
 
-describe("追加の引数は最初の user ターンの利用者の入力の区分に入る(ADR-026 決定2)", () => {
+describe("追加の引数は最初の user ターンの利用者の入力の区分に入る(ADR-027 決定2)", () => {
   it("利用者の発言・UI 側 LLM の補足・キーワード・対象のソース・期間を区分を分けて質問の後ろに置く", async () => {
     const { llm } = await runWith([submitNothing], {
       userMessage: "それの締め日は?",
@@ -598,7 +598,7 @@ describe("追加の引数は最初の user ターンの利用者の入力の区�
   });
 });
 
-describe("sources による絞り込みと depth(ADR-026 決定1・2)", () => {
+describe("sources による絞り込みと depth(ADR-027 決定1・2)", () => {
   it("sources で絞ったとき、それ以外のソースへのツール呼び出しを Gateway に送らない", async () => {
     const { llm, gateway, answer } = await runWith(
       [
@@ -666,10 +666,10 @@ describe("sources による絞り込みと depth(ADR-026 決定1・2)", () => {
 });
 
 // ---------------------------------------------------------------------------
-// searchesTried(ADR-026 決定3、ADR-012)
+// searchesTried(ADR-027 決定3、ADR-012)
 // ---------------------------------------------------------------------------
 
-describe("searchesTried の組み立て(ADR-026 決定3、ADR-012)", () => {
+describe("searchesTried の組み立て(ADR-027 決定3、ADR-012)", () => {
   it("newDocuments は返ったヒットのうち run で初めての文書だけを数え、エラーは分類を載せない", async () => {
     const gateway = corpusGateway(
       { 経費精算: ["doc-1", "doc-2"], 締め日: ["doc-2", "doc-3"], 規程: ["doc-1"] },

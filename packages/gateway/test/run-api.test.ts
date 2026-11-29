@@ -50,7 +50,7 @@ import {
 
 const KEY_A = Buffer.alloc(32, 1);
 
-/** 生クエリ表と最終質問 digest の元になる文字列(ask の入力を正規化した JSON。ADR-026 決定4)。 */
+/** 生クエリ表と最終質問 digest の元になる文字列(ask の入力を正規化した JSON。ADR-027 決定4)。 */
 function asked(question: string): string {
   return canonicalRunQuestion({ question });
 }
@@ -670,7 +670,7 @@ describe("引用 docId の記録規則(ADR-019 決定5・7)", () => {
   });
 });
 
-describe("POST /runs: ask の入力全体の申告(ADR-026 決定4、ADR-019 への追補)", () => {
+describe("POST /runs: ask の入力全体の申告(ADR-027 決定4、ADR-019 への追補)", () => {
   it("追加の引数を正規化した JSON(キーは辞書順、空白なし)を生クエリ表に書き、最終質問 digest もそこから作る", async () => {
     const { sink, rawQueryStore, startRun } = await startHarness();
     const body = {

@@ -9,7 +9,7 @@
  */
 
 /**
- * run API(POST /runs)で申告する質問。ask の入力のうち文字列を含む引数だけ(ADR-026 決定4)。
+ * run API(POST /runs)で申告する質問。ask の入力のうち文字列を含む引数だけ(ADR-027 決定4)。
  * Gateway がキーを辞書順に並べた JSON にして生クエリ表に書き、最終質問の digest もそこから作る。
  */
 export interface StartRunQuestion {
@@ -98,7 +98,7 @@ export interface GatewayClient {
    * Gateway は生クエリ表と pending の AnswerRun を書く。失敗は GatewayClientError
    * (unauthenticated / orchestrator_credential_rejected / rate_limited / audit_write_failed /
    * gateway_unavailable 等)。失敗したら LLM を呼ばない(呼び出し側)。input は ask の入力のうち
-   * 文字列を含む引数(question / userMessage / context / keepTerms。ADR-026 決定4)
+   * 文字列を含む引数(question / userMessage / context / keepTerms。ADR-027 決定4)
    */
   startRun(input: StartRunQuestion, options?: GatewayCallOptions): Promise<StartRunResult>;
   /**

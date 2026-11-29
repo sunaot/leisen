@@ -1,10 +1,10 @@
-# ADR-027: 検索プロファイル — ソースごとの検索の仕様を探索 LLM に伝えるコネクタ IF(connector-sdk v0.6 案)
+# ADR-026: 検索プロファイル — ソースごとの検索の仕様を探索 LLM に伝えるコネクタ IF(connector-sdk v0.6 案)
 
-旧番号: ADR-025(2026-11-29 に振り直した。main で ADR-025 が「対応する Node.js の下限を 26 に上げる」に使われたため。2026-11-29 より前のコミットメッセージ・PR の記述の「ADR-025」は、Node の下限の文脈を除き本 ADR を指す)
+旧番号: ADR-025(2026-11-29 に振り直した。main で ADR-025 が「対応する Node.js の下限を 26 に上げる」に使われたため。同日に一時 ADR-027 としたあと、書いた順に合わせて ADR-026 にした。2026-11-29 より前のコミットメッセージの「ADR-025」は、Node の下限の文脈を除き本 ADR を指す)
 
 Status: Accepted(2026-11-25 オーナー決定。確認事項は本文の既定の案で受理し、未決のまま残す)/ Date: 2026-11-25
 
-本 ADR はコネクタのツール IF(`describe` の戻り値 `SourceDescription` と `search` の戻り値 `SearchResult`)を変える提案であり、不変条件 5 が求める ADR を兼ねる。`ask` の IF(ADR-018 決定 1)の変更は ADR-026 に分けた。CLAUDE.md「タスクの進め方」2 に従い、実装(T-030)は本 ADR の承認後に行う。
+本 ADR はコネクタのツール IF(`describe` の戻り値 `SourceDescription` と `search` の戻り値 `SearchResult`)を変える提案であり、不変条件 5 が求める ADR を兼ねる。`ask` の IF(ADR-018 決定 1)の変更は ADR-027 に分けた。CLAUDE.md「タスクの進め方」2 に従い、実装(T-030)は本 ADR の承認後に行う。
 
 ## 用語
 
@@ -208,7 +208,7 @@ IF を変えない範囲(コネクタの `summary` に検索の仕様を書く�
 
 - `reports/エージェント検索ハーネス設計調査.md`(「検索プロファイルはコネクタが持ち、Orchestrator が文章にして渡す」「0 件、重複、切り捨ては、Orchestrator が制御メッセージで知らせる」「不変条件と ADR は、変更の置き場所を決めている」「根拠の弱い点」)
 - `research_notes/エージェント検索ハーネス設計調査/leisen_current_implementation.md` §3〜§5、§7
-- ADR-005、ADR-007、ADR-012、ADR-014、ADR-016(追補 1・2)、ADR-017 決定 4、ADR-021、ADR-023、ADR-024、ADR-026
+- ADR-005、ADR-007、ADR-012、ADR-014、ADR-016(追補 1・2)、ADR-017 決定 4、ADR-021、ADR-023、ADR-024、ADR-027
 - `docs/threat-model.md` TM-D4、TM-B2
 
 ## 追補 2(2026-11-26): 検索プロファイルの廃止(connector-sdk v0.7 案)
@@ -327,7 +327,7 @@ Status: Accepted(2026-11-26 オーナー決定。下の「オーナー決定」�
 ### 実装の記録(T-032、2026-11-26)
 
 - connector-sdk を v0.7 にし、`SourceDescription.searchProfile`、`SearchProfile` と関連の型・定数、`sanitizeSearchProfile`、`mergeSearchProfile`、`SearchResult.notices`、`SearchNotice`、`SEARCH_NOTICE_KINDS`、`MAX_SEARCH_NOTICES`、`sanitizeSearchNotices` を削除した(オーナー決定の確認事項 1 の案 (c))。`join_relaxed` の元にあった規則は一般化して `search` と `SearchResult` のコメントに残した(ADR-017 追補 1「セキュリティレビューの記録」M-4)
-- Gateway: `projectDescription` の検索プロファイルの検証と重ね合わせ、`projectSearchResult` の通知、`enforcePrivateScopes` の `join_relaxed` を落とす処理、`connectors[].searchProfile` のスキーマを削除した。v0.6 のプラグインが返す `searchProfile` と `notices` は、既知のフィールドだけから組み立て直す射影で落ちる(確認事項 2 の (a))。`connectors[].searchProfile` を書いた deployment.yaml は、未知のキーの拒否に本追補を示す文面(`connectors[].searchProfile was removed in connector-sdk v0.7 (ADR-027 addendum 2)`)を付けて、`validate` / `serve` で拒否する
+- Gateway: `projectDescription` の検索プロファイルの検証と重ね合わせ、`projectSearchResult` の通知、`enforcePrivateScopes` の `join_relaxed` を落とす処理、`connectors[].searchProfile` のスキーマを削除した。v0.6 のプラグインが返す `searchProfile` と `notices` は、既知のフィールドだけから組み立て直す射影で落ちる(確認事項 2 の (a))。`connectors[].searchProfile` を書いた deployment.yaml は、未知のキーの拒否に本追補を示す文面(`connectors[].searchProfile was removed in connector-sdk v0.7 (ADR-026 addendum 2)`)を付けて、`validate` / `serve` で拒否する
 - Orchestrator: `src/search-profile.ts`(検索プロファイルの制御メッセージ、語数の上限・空白のない文の判定、通知の定型文)と公開 API を削除した。非対応のフィルタの判定(`unsupportedFilterNotice`)は `src/prompt.ts` に移して残した。v0.6 の Gateway から届いた `notices` を探索 LLM に渡さない処理(`withoutSearchNotices`)は残した
 - コネクタ: esa・GitHub・Redmine の `*_SEARCH_PROFILE` と、connector-redmine の `terms_dropped`(`searchNoticesFor`)を削除した。検索の仕様の自由文は `searchSpec` に移した(ADR-017 追補 1 の実装の記録)
 - 開発用コネクタ: 検索プロファイル・通知・`settings.specDelivery` を削除し、`dev-search-eval` の `--spec-delivery` を削除した(確認事項 3 の (a))。既定の方式(`default`)には、模擬の実装と一致する自由文の検索の仕様を新しく書いた(テストで実装と一致することを確かめる)

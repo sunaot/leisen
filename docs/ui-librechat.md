@@ -14,10 +14,10 @@ Status: v0(T-021)/ Date: 2026-09-28
 
 - **Orchestrator を MCP サーバーとして公開する**(ADR-018 決定1)。`leisen-ask serve` が Streamable HTTP
   (ステートレス)で待ち受け、ツールは `ask({ question, userMessage?, context?, keepTerms?, sources?, period?,
-  depth? })` と `feedback({ runId, outcome })` の 2 つだけ。`question` 以外の引数は省略可能で(ADR-026 決定1)、
+  depth? })` と `feedback({ runId, outcome })` の 2 つだけ。`question` 以外の引数は省略可能で(ADR-027 決定1)、
   省略した呼び出しは従来どおり動く。`ask` の結果は Markdown(本文 + resolved 以外のときの「探した範囲」+ 末尾の
   「出典」節 + `runId`)と `structuredContent`(Answer。試した検索 `searchesTried` を含む)
-- **ask の引数(ADR-026)**: `userMessage` は利用者の直近の発言そのもの(言い換え・要約・翻訳をしない)、
+- **ask の引数(ADR-027)**: `userMessage` は利用者の直近の発言そのもの(言い換え・要約・翻訳をしない)、
   `context` は UI 側の LLM が会話から補った前提(利用者の発言ではない。1,000 字まで)、`keepTerms` は変えては
   ならない語(10 個 × 100 字まで)、`sources` / `period` は利用者が指定したときだけ、`depth` は探索の深さ
   (`quick` は 2 ターン、`standard` / `thorough` は設定の `maxIterations`。上限は変えない)。UI 側の LLM への
@@ -27,8 +27,8 @@ Status: v0(T-021)/ Date: 2026-09-28
   query・filters・結果(`hits` / `no_hits` / `error`)・その run で初めて返った文書の数で返す。結果は認可済みで
   返ったヒットから数え、権限外と不在を区別しない(ADR-012)。text には outcome が resolved 以外のときだけ
   「探した範囲」として載せる。永続化できないソース(Slack)が有効な構成(`retentionClass: non_persistable`)では
-  query と filters を載せない(ADR-026 決定5、不変条件7)
-- **生クエリ表(ADR-026 決定4)**: Gateway は run API で申告された `ask` の入力のうち文字列を含む引数
+  query と filters を載せない(ADR-027 決定5、不変条件7)
+- **生クエリ表(ADR-027 決定4)**: Gateway は run API で申告された `ask` の入力のうち文字列を含む引数
   (`question` / `userMessage` / `context` / `keepTerms`)を、キーを辞書順に並べた JSON にして生クエリ表に書く
   (保持期間は従来どおり)。Slack が有効な構成では質問も search のクエリも生クエリ表に書かず digest だけを残す
 - **認証は Gateway に委譲する**(決定2)。Orchestrator は IdP を持たず、独自の資格情報も持たない。

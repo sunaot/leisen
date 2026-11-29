@@ -86,7 +86,7 @@ export interface OrchestratorMcpServerOptions {
   /** feedback の申告の期限(ms、既定 FEEDBACK_TIMEOUT_MS) */
   readonly feedbackTimeoutMs?: number;
   /**
-   * ask の sources に指定できるソース(--config で有効なコネクタ。ADR-026 決定1)。ツール定義の
+   * ask の sources に指定できるソース(--config で有効なコネクタ。ADR-027 決定1)。ツール定義の
    * enum と引数の検証に使う。省略時は形だけを検証する
    */
   readonly knownSourceIds?: readonly string[];

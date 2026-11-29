@@ -1,5 +1,5 @@
 /**
- * `ask` の追加の引数(ADR-026 決定1・2、T-031)— 型・上限・探索 LLM への渡し方。
+ * `ask` の追加の引数(ADR-027 決定1・2、T-031)— 型・上限・探索 LLM への渡し方。
  *
  * - 追加の引数はすべて省略可能。`question` は必須のまま(決定1)
  * - 探索 LLM への入力: 最初の user ターンの質問の後ろに、区分を分けて置く(決定2)。
@@ -11,24 +11,24 @@
  * - `sources` は run の有効ソースを絞る(orchestrator.ts)。利用者の指定による検索範囲の
  *   絞り込みであり、認可判定ではない(不変条件1)
  * - `period` は探索 LLM に filters.updatedAfter / updatedBefore に入れるよう伝えるだけ
- *   (Orchestrator は search の引数を書き換えない。ADR-026 確認事項5 の既定)
+ *   (Orchestrator は search の引数を書き換えない。ADR-027 確認事項5 の既定)
  * - `depth` は maxIterations を設定値以下の範囲で選ぶ(quick = 2、standard / thorough =
  *   設定値。上限は変えない。確認事項4 の既定)
- * - run API への申告(ADR-026 決定4)は文字列を含む引数(question / userMessage / context /
+ * - run API への申告(ADR-027 決定4)は文字列を含む引数(question / userMessage / context /
  *   keepTerms)だけ。正規化した JSON は Gateway が作る(生クエリ表の書き手は Gateway)
  *
- * 引数の値はログ・エラー文に出さない(ADR-026 決定6。question と同じ規律)。
+ * 引数の値はログ・エラー文に出さない(ADR-027 決定6。question と同じ規律)。
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { StartRunQuestion } from "./gateway/types.js";
 import { escapePromptBrackets, neutralizeControlLines } from "./prompt.js";
 
-/** `context` の上限(文字数。ADR-026 決定1)。 */
+/** `context` の上限(文字数。ADR-027 決定1)。 */
 export const MAX_CONTEXT_CHARS = 1_000;
-/** `keepTerms` の件数の上限(ADR-026 決定1)。 */
+/** `keepTerms` の件数の上限(ADR-027 決定1)。 */
 export const MAX_KEEP_TERMS = 10;
-/** `keepTerms` の各要素の上限(文字数。ADR-026 決定1)。 */
+/** `keepTerms` の各要素の上限(文字数。ADR-027 決定1)。 */
 export const MAX_KEEP_TERM_CHARS = 100;
 /** `sources` の件数の上限(有効なソースの一覧が分からないときの防御的な上限)。 */
 export const MAX_REQUESTED_SOURCES = 50;
@@ -155,7 +155,7 @@ export function maxIterationsForDepth(
   return depth === "quick" ? Math.min(QUICK_MAX_ITERATIONS, configured) : configured;
 }
 
-/** run API で申告する質問(文字列を含む引数だけ。ADR-026 決定4)。 */
+/** run API で申告する質問(文字列を含む引数だけ。ADR-027 決定4)。 */
 export function startRunQuestion(question: string, extras: AskInputExtras): StartRunQuestion {
   return {
     question,

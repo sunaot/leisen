@@ -175,7 +175,7 @@ export const REDMINE_SUMMARY =
  * 実装。実機では確認していない。実装の定数だけで、設定・利用者によらない。1 行で
  * MAX_SEARCH_SPEC_LENGTH(1,500)字以内に収め、改行や予約の語句を含めない(connector-sdk の
  * checkSearchSpec)。導入先の全文検索プラグインなどで変わる句が必要になったら、settings で実装者が
- * 用意した句を選ぶ形で足す(ADR-027 追補 2 決定 4)
+ * 用意した句を選ぶ形で足す(ADR-026 追補 2 決定 4)
  */
 export const REDMINE_SEARCH_SPEC =
   "検索の仕様(Redmine 本体のソースによる。実機では未確認で、導入先の版や全文検索プラグインで変わりうる): " +

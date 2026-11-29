@@ -2,10 +2,10 @@
  * 開発用コネクタの検索方式ごとの検索の仕様(searchSpec。connector-sdk v0.7、ADR-017 追補 1、T-032)。
  * - 全方式(既定の方式を含む)が自由文の searchSpec を静的な宣言として持ち、SDK の検査に通る
  * - 文が模擬の実装の挙動と一致する(下の表の性質を、文の記述と search の結果の両方で確かめる。
- *   以前は検索プロファイルの値で同じことを確かめていた。T-027、ADR-027)
+ *   以前は検索プロファイルの値で同じことを確かめていた。T-027、ADR-026)
  * - searchSpec は利用者・自由な文字列の設定(summary・displayName)・コーパスによらない(T-8)
  * - summary は内容の説明だけ(検索の仕様を含まない)
- * - 検索プロファイル・通知・伝え方の切り替え(specDelivery)は削除した(ADR-027 追補 2)
+ * - 検索プロファイル・通知・伝え方の切り替え(specDelivery)は削除した(ADR-026 追補 2)
  */
 import { describe, expect, it } from "vitest";
 import { AuditLogger } from "@leisen/audit";

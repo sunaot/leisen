@@ -50,7 +50,7 @@ export const answerUsageSchema = z.strictObject({
 });
 export type AnswerUsage = z.infer<typeof answerUsageSchema>;
 
-/** 試した検索の結果(ADR-026 決定3)。権限外と不在を区別する値は持たない(ADR-012)。 */
+/** 試した検索の結果(ADR-027 決定3)。権限外と不在を区別する値は持たない(ADR-012)。 */
 export const searchTriedOutcomeSchema = z.enum(["hits", "no_hits", "error"]);
 export type SearchTriedOutcome = z.infer<typeof searchTriedOutcomeSchema>;
 
@@ -63,7 +63,7 @@ export const searchTriedFiltersSchema = z.strictObject({
 });
 
 /**
- * 試した検索 1 件(ADR-026 決定3)。run 内で探索 LLM が呼び、Gateway に送った search を順に
+ * 試した検索 1 件(ADR-027 決定3)。run 内で探索 LLM が呼び、Gateway に送った search を順に
  * 載せる。query と filters は、永続化できないソース(Slack)が有効な構成では載せない
  * (決定5。withoutSearchQueries)。
  */
@@ -91,7 +91,7 @@ export const answerSchema = z.strictObject({
   usage: answerUsageSchema,
   warnings: z.array(z.string()),
   /**
-   * 試した検索(ADR-026 決定3)。Orchestrator は常に載せる(検索しなければ空の配列)。
+   * 試した検索(ADR-027 決定3)。Orchestrator は常に載せる(検索しなければ空の配列)。
    * 省略可能なのは、この項目より前の形の Answer を読めるようにするため
    */
   searchesTried: z.array(searchTriedSchema).optional(),
@@ -100,7 +100,7 @@ export type Answer = z.infer<typeof answerSchema>;
 
 /**
  * searchesTried から query と filters を除いた Answer(永続化できないソースが有効な構成。
- * ADR-026 決定5、不変条件7。query・filters には Slack の結果に出た語が入りうる)。
+ * ADR-027 決定5、不変条件7。query・filters には Slack の結果に出た語が入りうる)。
  */
 export function withoutSearchQueries(answer: Answer): Answer {
   if (answer.searchesTried === undefined) {
