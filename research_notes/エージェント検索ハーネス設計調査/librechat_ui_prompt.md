@@ -88,7 +88,17 @@ UI 側 LLM への入力を、実際の LibreChat の組み立てに合わせる�
 - したがって、ソースコードから読む限り、リファレンス構成で UI 側 LLM に入るのは leisen の `SERVER_INSTRUCTIONS` ではなく、
   `${instructions}` の位置に文字列 **`true`** が入った定型文である(`true as string` は型の注釈だけで、テンプレート
   リテラルで `"true"` になる)。`librechat.yaml` の「Orchestrator が initialize で返す instructions を UI 側の LLM に渡す」
-  というコメントの意図とは食い違う。**実機では未確認**(LibreChat を動かしてシステムプロンプトを見ていない)
+  というコメントの意図とは食い違う。
+- **実機での確認(2026-11-29)**: リファレンス構成(LibreChat `ghcr.io/librechat-ai/librechat:v0.8.7`)を起動し、
+  UI 側 LLM を受け取ったリクエストを記録する OpenAI 互換の代役に置き換えて、Keycloak でログインし、MCP サーバー
+  leisen を選んだ会話で質問を送った。`serverInstructions: true` では、system は上の定型文の `${instructions}` の位置が
+  `true` の 225 文字で、ツール結果を受けた 2 回目のリクエストでも `true` のままだった。`serverInstructions` に
+  `SERVER_INSTRUCTIONS` の文字列を書くと、system は定型文に leisen の instructions が入った 1,211 文字で、Orchestrator に
+  直接 `initialize` を送って得た `instructions` を定型文にはめたものと完全に一致した。どちらでもツール名は
+  `ask_mcp_leisen` / `feedback_mcp_leisen`、description と `parameters` は Orchestrator の `tools/list` の description と
+  `inputSchema` と一致した(`title` と `outputSchema` は渡らない)。UI 側 LLM の `ask_mcp_leisen` の呼び出しは
+  Orchestrator に届き、探索 LLM の search → fetch → submit_answer を経て、ツール結果(`content` のテキストだけ。
+  `structuredContent` は渡らない)が UI 側 LLM に戻った
 - `serverInstructions` に文字列を書いた場合は、その文字列がそのまま `${instructions}` に入る(`MCPManager.ts:292-293`、
   上流のテスト `packages/api/src/mcp/__tests__/MCPManager.test.ts:251` 以降)
 
