@@ -14,9 +14,11 @@
  * - システムメッセージは「基本の instructions(通常の会話では promptPrefix。リファレンス構成では空)」と
  *   MCP の instructions の定型文を '\n\n' でつないで trim したもの(packages/api/src/agents/context.ts:98-106)。
  *   定型文は packages/api/src/mcp/MCPManager.ts:305-331 の formatInstructionsForContext
- * - リファレンス構成(deploy/compose/librechat/librechat.yaml)は `startup: false` で、ヘッダに実行時の
- *   プレースホルダを持つため、起動時の検査(MCPServerInspector.ts:75-81、144-148)が initialize の
- *   instructions を取りに行かず、`serverInstructions` は真偽値の true のまま定型文に入る(文字列 "true")
+ * - leisen のサーバーは `startup: false` で、ヘッダに実行時のプレースホルダを持つため、起動時の検査
+ *   (MCPServerInspector.ts:75-81、144-148)が initialize の instructions を取りに行かない。そのため
+ *   `serverInstructions: true` は真偽値のまま定型文に入る(文字列 "true")。リファレンス構成
+ *   (deploy/compose/librechat/librechat.yaml)は 2026-11-29 から `serverInstructions` に
+ *   SERVER_INSTRUCTIONS の文字列を書いている(librechat-instructions がこれに当たる)
  * - 利用者が書いた引数はすべて MCP の tools/call にそのまま渡る(api/server/services/MCP.js の _call)。
  *   ここでは leisen-ask serve と同じ検証(server/tools.ts の runOrchestratorTool)を通して探索 LLM に渡す
  *
@@ -55,8 +57,9 @@ export const LIBRECHAT_MCP_DELIMITER = "_mcp_";
 export const LIBRECHAT_REFERENCE_SERVER_NAME = "leisen";
 
 /**
- * リファレンス構成で定型文に入る値。`serverInstructions: true` が起動時に initialize の instructions で
- * 置き換えられず、真偽値のままテンプレートリテラルに入る(MCPManager.ts:292-293、MCPServerInspector.ts:75-81)。
+ * `serverInstructions: true` のときに定型文に入る値(2026-11-29 より前のリファレンス構成)。起動時に
+ * initialize の instructions で置き換えられず、真偽値のままテンプレートリテラルに入る(MCPManager.ts:292-293、
+ * MCPServerInspector.ts:75-81)。
  */
 export const LIBRECHAT_REFERENCE_SERVER_INSTRUCTIONS = String(true);
 
@@ -64,9 +67,9 @@ export const LIBRECHAT_REFERENCE_SERVER_INSTRUCTIONS = String(true);
 export const UI_PROMPT_STYLES = [
   /** 従来の近似: SERVER_INSTRUCTIONS をそのままシステムプロンプトに、ツール名 ask、question だけを渡す */
   "simple",
-  /** LibreChat v0.8.7 のリファレンス構成どおり(定型文の instructions は "true") */
+  /** LibreChat v0.8.7 で serverInstructions: true の場合(2026-11-29 より前のリファレンス構成。定型文の instructions は "true") */
   "librechat",
-  /** LibreChat v0.8.7 で serverInstructions に SERVER_INSTRUCTIONS の文字列を書いた場合 */
+  /** LibreChat v0.8.7 で serverInstructions に SERVER_INSTRUCTIONS の文字列を書いた場合(現在のリファレンス構成) */
   "librechat-instructions",
 ] as const;
 export type UiPromptStyle = (typeof UI_PROMPT_STYLES)[number];

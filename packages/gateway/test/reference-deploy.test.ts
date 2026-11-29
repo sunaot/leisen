@@ -681,7 +681,9 @@ describe("deploy/compose の LibreChat overlay(T-021、ADR-018)", () => {
     expect(server?.headers).toEqual({ Authorization: "Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}" });
     expect(server?.requiresOAuth).toBe(false);
     expect(server?.startup).toBe(false);
-    expect(server?.serverInstructions).toBe(true);
+    // startup: false のサーバーでは true が instructions に置き換わらず "true" が渡るので、文字列で
+    // 書く(Orchestrator の SERVER_INSTRUCTIONS との一致は orchestrator のテストで確かめる)
+    expect(typeof server?.serverInstructions).toBe("string");
     // LibreChat の設定検証は title に英数字と空白しか許さない(違反すると起動しない)
     expect(server?.title).toMatch(/^[a-zA-Z0-9 ]+$/);
     // MCP の接続先は Orchestrator の origin だけ。LibreChat v0.8.7 の allowedDomains は接続先の

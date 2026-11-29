@@ -26,8 +26,9 @@
  *   (connector-sdk v0.7、ADR-017 追補 1)。検索の仕様の伝え方を切り替える --spec-delivery は
  *   ADR-026 追補 2 で削除した。過去の計測(docs/eval/2026-11-26-search-eval-spec-delivery-*.md)は、
  *   各文書に記録したコミットで再現する
- * - --ui-prompt: 条件 4 の UI 側 LLM への入力の再現(simple = 従来の近似 / librechat = LibreChat v0.8.7 の
- *   リファレンス構成どおり / librechat-instructions = serverInstructions に instructions の文字列を書いた場合。
+ * - --ui-prompt: 条件 4 の UI 側 LLM への入力の再現(simple = 従来の近似 / librechat = LibreChat v0.8.7 で
+ *   serverInstructions: true の場合 / librechat-instructions = serverInstructions に instructions の文字列を
+ *   書いた場合(現在のリファレンス構成)。
  *   search-eval/librechat-ui.ts)。既定は simple。表の注記とトレースの ui_question に種類を出す
  * - 外部の Gateway・実ソースには接続しない(接続先を指定する引数がない)
  * - 終了コード: 0 実行できた、1 実行中の失敗、2 引数・質問セットの不備
@@ -482,9 +483,9 @@ function uiPromptNote(style: UiPromptStyle): string {
     case "simple":
       return "条件 4 の UI 側 LLM への入力: simple(MCP の instructions をそのままシステムプロンプトにし、ツール名は ask。探索 LLM には question だけを渡す)";
     case "librechat":
-      return `条件 4 の UI 側 LLM への入力: librechat(LibreChat ${LIBRECHAT_SOURCE.tag} のリファレンス構成どおり。ツール名は ask_mcp_leisen、システムプロンプトは MCP の instructions の定型文で、startup: false のため instructions の位置は "true"。引数はすべて探索 LLM に渡す)`;
+      return `条件 4 の UI 側 LLM への入力: librechat(LibreChat ${LIBRECHAT_SOURCE.tag} で serverInstructions: true の場合。ツール名は ask_mcp_leisen、システムプロンプトは MCP の instructions の定型文で、startup: false のため instructions の位置は "true"。引数はすべて探索 LLM に渡す)`;
     case "librechat-instructions":
-      return `条件 4 の UI 側 LLM への入力: librechat-instructions(LibreChat ${LIBRECHAT_SOURCE.tag} で serverInstructions に instructions の文字列を書いた場合。ツール名は ask_mcp_leisen、引数はすべて探索 LLM に渡す)`;
+      return `条件 4 の UI 側 LLM への入力: librechat-instructions(LibreChat ${LIBRECHAT_SOURCE.tag} で serverInstructions に instructions の文字列を書いた場合。現在のリファレンス構成。ツール名は ask_mcp_leisen、引数はすべて探索 LLM に渡す)`;
   }
 }
 

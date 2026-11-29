@@ -21,7 +21,8 @@ UI 側 LLM への入力を、実際の LibreChat の組み立てに合わせる�
 
 - MCP サーバー `leisen`: `type: streamable-http`、`url: http://orchestrator:8790/mcp`、
   `headers.Authorization: 'Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}'`、`requiresOAuth: false`、**`startup: false`**、
-  `timeout: 300000`、**`serverInstructions: true`**
+  `timeout: 300000`、**`serverInstructions: true`**(調査時点。2026-11-29 に、`serverInstructions` に
+  `SERVER_INSTRUCTIONS` の文字列を書く形に直した。下の §2 の読解による)
 - エンドポイント: `custom` に `LM Studio`(OpenAI 互換)だけ。`modelSpecs`・プリセット・`memory` の設定はない
 - `endpoints.agents.capabilities`: `deferred_tools, file_search, artifacts, subagents, context, skills, tools, chain, ocr`
 - 利用者の操作(`docs/ui-librechat.md` §1 の 4・5): エンドポイント「LM Studio」とモデルを選び、入力欄の下の
