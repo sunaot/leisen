@@ -4,10 +4,10 @@
  * v0.3からの変更はADR-016 追補2(プライベート領域の方針 SourcePolicy、結果ごとの
  * 領域分類 DocumentScope、能力 privateScopeHandling、エラー分類 private_scope_excluded)。
  * v0.4からの変更はADR-024(利用者ごとの API キー Credential `api_key`)。
- * v0.5からの変更はADR-025(検索プロファイル SourceDescription.searchProfile、検索の通知
+ * v0.5からの変更はADR-027(検索プロファイル SourceDescription.searchProfile、検索の通知
  * SearchResult.notices と、その値域の検証関数)。追加はすべて省略可能なフィールドで、
  * search / fetch / list / describe の引数は変えない。
- * v0.6からの変更はADR-025 追補 2とADR-017 追補 1(検索プロファイル searchProfile と検索の通知
+ * v0.6からの変更はADR-027 追補 2とADR-017 追補 1(検索プロファイル searchProfile と検索の通知
  * notices を削除。検索の仕様の専用フィールド SourceDescription.searchSpec と、その静的な宣言
  * Connector.searchSpec、検査の関数 checkSearchSpec を追加)。search / fetch / list / describe の
  * 引数は変えない。
@@ -210,7 +210,7 @@ export interface SearchHit {
 /**
  * search の戻り値。
  *
- * 注(v0.7、ADR-025 追補 2): 検索の通知(notices)は廃止した。v0.6 のプラグインが返した
+ * 注(v0.7、ADR-027 追補 2): 検索の通知(notices)は廃止した。v0.6 のプラグインが返した
  * notices は Gateway の射影で落ちる(既知のフィールドだけから組み立て直すため)。
  *
  * 検索の進め方の判断と private の結果(ADR-017 追補 1「セキュリティレビューの記録」M-4。

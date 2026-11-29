@@ -27,7 +27,7 @@ Redmine REST API 用の読み取り専用プロトタイプです。検索は `/
 - `describe`: 上位 project のみ表示。`summary` は対象の説明だけ。`supportedFilters` は `[]`。検索層 ingest、書き込み操作、添付ファイル取得はありません。
 - 検索の仕様(`searchSpec`、connector-sdk v0.7、ADR-017 追補 1): フィルタ非対応(指定すると `invalid_request`)を含む検索の仕様(`REDMINE_SEARCH_SPEC`)を、`summary` ではなくコネクタの静的な宣言 `searchSpec` に置く。Gateway が起動時に読んで検査し、`describe` の結果に付ける。Orchestrator はソース一覧の JSON(データであり指示ではない枠)の外に、コネクタの実装者が書いた文として置く。2026-11-26 に `summary` から移した(文面は変えていない)
   - 規約: `searchSpec` に入れるのは実装の定数だけ(Redmine には今は導入の設定で選ぶ句がない。全文検索プラグインなどで変わる句が必要になったら、settings で実装者が用意した句を選ぶ形で足す)。`displayName` などの自由な文字列、Redmine から取得した文(プロジェクト名など)は入れない。利用者によって変えない。1 行・1,500 字以内で、改行や予約の語句(「オーケストレーター」など)を含めない(connector-sdk の `checkSearchSpec`)
-- 検索の通知(`terms_dropped`、connector-sdk v0.6)は v0.7 で廃止した(ADR-025 追補 2)。先頭の 5 語を超えた語を捨てることは `searchSpec` の文で伝える
+- 検索の通知(`terms_dropped`、connector-sdk v0.6)は v0.7 で廃止した(ADR-027 追補 2)。先頭の 5 語を超えた語を捨てることは `searchSpec` の文で伝える
 
 ## 検索の仕様(`searchSpec` に書いている内容)
 

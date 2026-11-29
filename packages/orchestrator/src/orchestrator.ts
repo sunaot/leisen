@@ -1035,7 +1035,7 @@ export class Orchestrator {
             return dataResult(call.id, {
               tool: planned.tool,
               source: planned.source,
-              // search の notices(connector-sdk v0.6。v0.7 で廃止、ADR-025 追補 2)は、v0.6 の
+              // search の notices(connector-sdk v0.6。v0.7 で廃止、ADR-027 追補 2)は、v0.6 の
               // Gateway から届いてもツール結果のデータに入れない(LLM に渡さない)
               result:
                 planned.tool === "search"
@@ -1463,7 +1463,7 @@ function localDate(ms: number): string {
 
 /**
  * search の結果から notices を除く(形が想定外ならそのまま)。notices は connector-sdk v0.7 で
- * 廃止した(ADR-025 追補 2)。v0.6 の Gateway につながった場合に備えて残す
+ * 廃止した(ADR-027 追補 2)。v0.6 の Gateway につながった場合に備えて残す
  */
 function withoutSearchNotices(result: unknown): unknown {
   if (typeof result !== "object" || result === null || Array.isArray(result)) {

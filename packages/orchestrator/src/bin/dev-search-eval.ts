@@ -24,7 +24,7 @@
  *   NODE_ENV=production では拒否する)。--limit N: 質問を先頭の N 問に絞る
  * - 検索の仕様: 開発用コネクタはどの方式も、検索の仕様の自由文を静的な宣言 searchSpec で伝える
  *   (connector-sdk v0.7、ADR-017 追補 1)。検索の仕様の伝え方を切り替える --spec-delivery は
- *   ADR-025 追補 2 で削除した。過去の計測(docs/eval/2026-11-26-search-eval-spec-delivery-*.md)は、
+ *   ADR-027 追補 2 で削除した。過去の計測(docs/eval/2026-11-26-search-eval-spec-delivery-*.md)は、
  *   各文書に記録したコミットで再現する
  * - --ui-prompt: 条件 4 の UI 側 LLM への入力の再現(simple = 従来の近似 / librechat = LibreChat v0.8.7 の
  *   リファレンス構成どおり / librechat-instructions = serverInstructions に instructions の文字列を書いた場合。

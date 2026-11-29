@@ -480,7 +480,7 @@ server {
 - 古い Gateway + 新しい Orchestrator: 古い Gateway は `searchSpec` を付けないため、検索の仕様のブロックが置かれない
   (古い Gateway の検索の通知 `notices` は新しい Orchestrator が捨てる)
 
-あわせて、deployment.yaml の `connectors[].searchProfile`(検索プロファイルの上書き。ADR-025 追補 2 で廃止)は
+あわせて、deployment.yaml の `connectors[].searchProfile`(検索プロファイルの上書き。ADR-027 追補 2 で廃止)は
 新しい Gateway の `validate` / `serve` で拒否されるので、手順3の前に消す。開発用コネクタの `settings.specDelivery`
 も同じく削除した。
 

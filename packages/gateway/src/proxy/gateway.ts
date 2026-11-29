@@ -492,7 +492,7 @@ export class Gateway {
 // - describe の searchSpec(v0.7、ADR-017 追補 1)は、コネクタの describe の戻り値からは取らず
 //   (戻り値の searchSpec は捨てる)、起動時に読んで検査した静的な宣言の値だけを付ける。
 //   v0.6 のプラグインが返す searchProfile(describe)と notices(search)は、既知のフィールドだけ
-//   から組み立て直すため落ちる(ADR-025 追補 2 確認事項2)
+//   から組み立て直すため落ちる(ADR-027 追補 2 確認事項2)
 // 射影後の値は文字列・数値・配列・プレーンオブジェクトだけで構成される。
 
 const ANCHOR_KINDS: Readonly<Record<HitAnchor["kind"], true>> = {

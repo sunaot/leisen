@@ -14,7 +14,7 @@
  * v0.7、ADR-017 追補 1)で伝える。模擬の方式は実ソースの挙動を確かめたものではなく、調査
  * (reports/エージェント検索ハーネス設計調査)の読解に基づく模擬である。文は模擬の実装そのものを
  * 説明する(テストで実装と一致することを確かめる)。
- * 検索プロファイル・通知・伝え方の切り替え(specDelivery)は ADR-025 追補 2 で削除した。過去の
+ * 検索プロファイル・通知・伝え方の切り替え(specDelivery)は ADR-027 追補 2 で削除した。過去の
  * 計測(docs/eval/2026-11-26-search-eval-spec-delivery-*.md)は、記録したコミットで再現する。
  */
 import { ConnectorError, MAX_SNIPPET_CHARS } from "@leisen/connector-sdk";

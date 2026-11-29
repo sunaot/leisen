@@ -20,7 +20,7 @@
  * 対応していない filters の指定を知らせる。材料は filters のキーと supportedFilters だけで、文は
  * prompt.ts の定型文(コネクタ由来の自由な文字列を入れない)。
  * 検索プロファイルに照らした判定(語数の上限・空白のない文)と、検索の通知(SearchResult.notices)の
- * 定型文は、connector-sdk v0.7 で削除した(ADR-025 追補 2)。
+ * 定型文は、connector-sdk v0.7 で削除した(ADR-027 追補 2)。
  */
 import { isSearchFilterKey, type SearchFilters } from "@leisen/connector-sdk";
 import {
