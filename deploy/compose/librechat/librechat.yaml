@@ -1,7 +1,7 @@
 # LibreChat の設定(deploy/compose の LibreChat overlay、T-021、ADR-018 決定8)。
 #
 # docker-compose.librechat.yml が librechat コンテナの /app/librechat.yaml に読み取り専用で
-# マウントする。LibreChat v0.8.7(設定の version 1.3.13)の librechat.example.yaml の構造に
+# マウントする。LibreChat v0.8.9(設定の version 1.3.19)の librechat.example.yaml の構造に
 # 合わせ、この構成で使う項目だけを書く。LibreChat は起動時にこのファイルを検証し、不正なら
 # 終了する(docker compose logs librechat で確認する)。
 #
@@ -14,30 +14,33 @@
 #   - mcpSettings.allowedDomains          MCP の接続先を Orchestrator の origin だけにする
 #   - endpoints.agents.capabilities       エージェントの Actions・Web 検索・コード実行を外す
 # LibreChat の版を上げるときは、これらの項目の意味と既定値を新しい版のソースで確かめ直す。
-version: 1.3.13
+version: 1.3.19
 cache: true
 
 interface:
   # 会話履歴の保持期間(ADR-013 §4。deployment.yaml の chatHistory.retentionDays: 90)。
-  # v0.8.7 の retentionMode: all は、一時チャットに限らずすべての会話・メッセージに
-  # temporaryChatRetention(時間)の期限を付ける(期限は保存・更新のたびに付け直す)。
-  # 90 日 = 2160 時間。一時チャットだけを短くする generalChatRetention は v0.8.8 以降の
-  # 項目で、v0.8.7 では無視される(docs/ui-librechat.md「履歴の保持」)
+  # v0.8.9 の retentionMode: all は、一時チャットに限らずすべての会話・メッセージに期限を付ける。
+  # 通常の会話は generalChatRetention(時間)、一時チャットは temporaryChatRetention(時間)。
+  # 通常の会話は 90 日 = 2160 時間、一時チャットは 1 日(docs/ui-librechat.md「履歴の保持」)。
+  # generalChatRetention を書かないと、通常の会話にも temporaryChatRetention が効く
   retentionMode: all
-  temporaryChatRetention: 2160
+  generalChatRetention: 2160
+  temporaryChatRetention: 24
   # MCP サーバーの権限。use(下の leisen を使う)だけを許し、利用者による MCP サーバーの
-  # 追加・共有を止める。v0.8.7 はここに書いた値を起動のたびに USER・ADMIN の両ロールへ
-  # 適用する(書かないとロールの既定値: USER は追加不可、ADMIN は追加・共有可)。利用者が
-  # 追加したサーバーは UI 側の LLM のツールになり、会話の内容(本人の権限で得た回答)を
-  # 運用者が関知しない送り先へ渡せてしまう
+  # 追加・共有を止める。v0.8.9 はここに書いた値を起動のたびに USER・ADMIN の両ロールへ
+  # 適用する(書かないとロールの既定値: USER は追加不可、ADMIN は追加・共有・OBO の設定可)。
+  # 利用者が追加したサーバーは UI 側の LLM のツールになり、会話の内容(本人の権限で得た回答)を
+  # 運用者が関知しない送り先へ渡せてしまう。configureObo(MCP サーバーに OBO のトークン交換を
+  # 設定する権限。v0.8.8 以降)も両ロールで止める
   mcpServers:
     use: true
     create: false
     share: false
     public: false
+    configureObo: false
 
 mcpSettings:
-  # MCP の接続先の許可リスト。v0.8.7 は設定すると、YAML・利用者定義のどちらの MCP サーバーも
+  # MCP の接続先の許可リスト。v0.8.9 は設定すると、YAML・利用者定義のどちらの MCP サーバーも
   # ここに一致する接続先(スキーム・ホスト・ポートを照合)にしか接続しない。未設定だと私設 IP・
   # localhost 等を SSRF として拒否するだけで、公開ホストへはすべて接続できる。
   # allowedAddresses(私設 IP 宛ての SSRF 防御の例外)は、allowedDomains を設定すると MCP の
@@ -56,7 +59,7 @@ mcpServers:
     headers:
       # OpenID でログインした利用者本人のアクセストークンをそのまま転送する(ADR-018 決定8。
       # OPENID_REUSE_TOKENS=true が前提)。Orchestrator はトークンを保存せず、Gateway に
-      # 渡して有効性の判断を委ねる。v0.8.7 はこのプレースホルダを運用者が定義した(この
+      # 渡して有効性の判断を委ねる。v0.8.9 はこのプレースホルダを運用者が定義した(この
       # ファイルの)サーバーでだけ展開する。第三者の MCP サーバーには書かない
       Authorization: 'Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}'
     # OAuth の自動検出をしない(認可は本人トークンの直接転送で行う)
@@ -67,9 +70,9 @@ mcpServers:
     timeout: 300000
     # UI 側の LLM に渡す leisen の使い方(出典を改変せずに提示する等)。Orchestrator が initialize で
     # 返す instructions(packages/orchestrator/src/server/tools.ts の SERVER_INSTRUCTIONS)と同じ文を
-    # そのまま書く(一致はテストで確かめる)。true にしないこと: v0.8.7 が true を instructions に
-    # 置き換えるのは起動時に接続できるサーバーだけで、startup: false で実行時のプレースホルダを持つ
-    # このサーバーでは置き換えず、UI 側の LLM には文字列 "true" が渡る
+    # そのまま書く(一致はテストで確かめる。v0.8.9 も文字列はそのまま使う)。true にしないこと:
+    # v0.8.7 が true を instructions に置き換えるのは起動時に接続できるサーバーだけで、startup: false で
+    # 実行時のプレースホルダを持つこのサーバーでは置き換えず、UI 側の LLM には文字列 "true" が渡った
     # (research_notes/エージェント検索ハーネス設計調査/librechat_ui_prompt.md §2)
     serverInstructions: |-
       このサーバーは社内ナレッジを利用者本人の権限で検索し、出典付きで回答します。
@@ -87,12 +90,14 @@ mcpServers:
 endpoints:
   agents:
     # エージェント(MCP サーバーを選んだ通常の会話も内部ではエージェントとして動く)が使える
-    # 機能。v0.8.7 の既定の一覧から、会話の内容を外部のサービスへ送る機能を外す:
+    # 機能。v0.8.7 の既定の一覧から、会話の内容を外部のサービスへ送る機能を外したもの:
     #   actions       利用者が OpenAPI で定義した任意の外部 API の呼び出し
     #   web_search    検索・スクレイピングの外部サービス(利用者が自分のキーや URL を入れて使える)
     #   execute_code  コード実行の外部サービス(同上)
     # 一覧にない機能はサーバー側で実行されず、UI にも出ない。tools は MCP のツール(leisen)に
-    # 必要。版を上げたときに増えた機能はここに足すまで無効になる(見直してから足す)
+    # 必要。版を上げたときに増えた機能はここに足すまで無効になる(見直してから足す)。
+    # v0.8.9 の既定に増えた memory(会話から記憶を作り保存する)と ask_user_question は見直して
+    # いないので足していない。chain は v0.8.9 で廃止(設定の互換のためだけに残る)のため外した
     capabilities:
       - deferred_tools
       - file_search
@@ -101,7 +106,6 @@ endpoints:
       - context
       - skills
       - tools
-      - chain
       - ocr
   custom:
     # UI 側の LLM(チャットの相手。ask / feedback を呼ぶ)。LM Studio の OpenAI 互換 API

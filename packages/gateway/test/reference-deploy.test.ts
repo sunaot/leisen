@@ -192,15 +192,17 @@ async function realmFile(): Promise<{ realm: string; clients: RealmClient[] }> {
 }
 
 /**
- * LibreChat v0.8.7 のエージェントの機能の名前(packages/data-provider/src/config.ts の
+ * LibreChat v0.8.9 のエージェントの機能の名前(packages/data-provider/src/config.ts の
  * AgentCapabilities)。librechat.yaml にこれ以外を書くと、LibreChat は起動時の設定検証で終了する。
+ * chain は v0.8.9 で廃止され、設定の互換のためだけに残る(リファレンス構成では使わない)。
  */
-const LIBRECHAT_V087_AGENT_CAPABILITIES: ReadonlySet<string> = new Set([
+const LIBRECHAT_V089_AGENT_CAPABILITIES: ReadonlySet<string> = new Set([
   "hide_sequential_outputs",
   "programmatic_tools",
   "end_after_tools",
   "deferred_tools",
   "execute_code",
+  "stateful_code_sessions",
   "file_search",
   "web_search",
   "artifacts",
@@ -208,9 +210,12 @@ const LIBRECHAT_V087_AGENT_CAPABILITIES: ReadonlySet<string> = new Set([
   "actions",
   "context",
   "skills",
+  "memory",
+  "ask_user_question",
   "tools",
-  "chain",
   "ocr",
+  "run_in_background",
+  "tool_intents",
 ]);
 
 interface LibreChatConfig {
@@ -686,7 +691,7 @@ describe("deploy/compose の LibreChat overlay(T-021、ADR-018)", () => {
     expect(typeof server?.serverInstructions).toBe("string");
     // LibreChat の設定検証は title に英数字と空白しか許さない(違反すると起動しない)
     expect(server?.title).toMatch(/^[a-zA-Z0-9 ]+$/);
-    // MCP の接続先は Orchestrator の origin だけ。LibreChat v0.8.7 の allowedDomains は接続先の
+    // MCP の接続先は Orchestrator の origin だけ。LibreChat v0.8.9 の allowedDomains は接続先の
     // 許可リスト(スキーム・ホスト・ポートを照合)で、未設定だと公開ホストへはすべて接続できる。
     // allowedAddresses は私設 IP 宛ての SSRF 防御の例外にすぎず、allowedDomains を設定すると MCP の
     // 判定では参照されない(packages/api/src/auth/domain.ts)ので書かない
@@ -706,13 +711,14 @@ describe("deploy/compose の LibreChat overlay(T-021、ADR-018)", () => {
 
   it("UI 側の LLM が呼べる外部のツールは Orchestrator だけ(MCP サーバーの追加なし、Actions・Web 検索・コード実行なし)", async () => {
     const lc = await libreChatConfig();
-    // 利用者は定義済みの MCP サーバー(leisen)を使えるが、追加・共有できない。v0.8.7 はここに書いた
-    // 値を起動のたびに USER / ADMIN の両ロールへ適用する(packages/api/src/app/permissions.ts)
+    // 利用者は定義済みの MCP サーバー(leisen)を使えるが、追加・共有・OBO の設定ができない。v0.8.9 は
+    // ここに書いた値を起動のたびに USER / ADMIN の両ロールへ適用する(packages/api/src/app/permissions.ts)
     expect(lc.interface?.["mcpServers"]).toEqual({
       use: true,
       create: false,
       share: false,
       public: false,
+      configureObo: false,
     });
     // 本人トークンを転送する MCP サーバーは Orchestrator の定義だけ(接続先は上の allowedDomains)
     expect(Object.keys(lc.mcpServers ?? {})).toEqual(["leisen"]);
@@ -721,30 +727,31 @@ describe("deploy/compose の LibreChat overlay(T-021、ADR-018)", () => {
     // 実行されない(api/server/services/ToolService.js)。MCP のツールには tools が要る
     const capabilities = lc.endpoints?.agents?.capabilities ?? [];
     expect(capabilities).toContain("tools");
-    // 会話の内容を外部のサービスへ送る機能は外す(利用者定義の外部 API、Web 検索、コード実行)
-    for (const external of ["actions", "web_search", "execute_code"]) {
+    // 会話の内容を外部のサービスへ送る機能は外す(利用者定義の外部 API、Web 検索、コード実行)。
+    // memory(会話から記憶を作り保存する)は保持期間の外に会話の内容を残しうるため、見直すまで外す
+    for (const external of ["actions", "web_search", "execute_code", "stateful_code_sessions", "memory"]) {
       expect(capabilities, external).not.toContain(external);
     }
-    // v0.8.7 の設定検証が受け付ける名前だけ(誤記すると LibreChat が起動しない)
+    // v0.8.9 の設定検証が受け付ける名前だけ(誤記すると LibreChat が起動しない)
     for (const capability of capabilities) {
-      expect(LIBRECHAT_V087_AGENT_CAPABILITIES.has(capability), capability).toBe(true);
+      expect(LIBRECHAT_V089_AGENT_CAPABILITIES.has(capability), capability).toBe(true);
     }
   });
 
-  it("librechat.yaml の履歴の保持期間は deployment.yaml の chatHistory.retentionDays と同じ(v0.8.7 の意味で)", async () => {
+  it("librechat.yaml の通常の会話の保持期間は deployment.yaml の chatHistory.retentionDays と同じ(v0.8.9 の意味で)", async () => {
     const lc = await libreChatConfig();
     const config = referenceConfig();
     const librechat = await overlayService("librechat");
-    // 安定版のリリースタグに固定する(rc・latest にしない)。版を上げたら下の保持期間の
-    // 項目(v0.8.8 以降は generalChatRetention で通常の会話の期限を分けられる)を見直す
-    expect(librechat.image).toBe("ghcr.io/librechat-ai/librechat:v0.8.7");
-    expect(lc.version).toBe("1.3.13");
-    // v0.8.7 の retentionMode: all は、すべての会話に temporaryChatRetention(時間)の期限を付ける
+    // 安定版のリリースタグに固定する(rc・latest にしない)。v0.8.8 以降が要る(ツール呼び出しの 401 で
+    // トークンを更新して再試行する)。版を上げたら下の保持期間の項目を見直す
+    expect(librechat.image).toBe("ghcr.io/librechat-ai/librechat:v0.8.9");
+    expect(lc.version).toBe("1.3.19");
+    // v0.8.9 の retentionMode: all は、すべての会話に期限を付ける。通常の会話は generalChatRetention、
+    // 一時チャットは temporaryChatRetention(どちらも時間)
     expect(lc.interface?.["retentionMode"]).toBe("all");
-    expect(lc.interface?.["temporaryChatRetention"]).toBe(config.chatHistory.retentionDays * 24);
-    // v0.8.7 の設定スキーマにない項目は黙って無視される(保持期間が意図とずれる)ため書かない
-    expect(lc.interface).not.toHaveProperty("generalChatRetention");
-    expect(lc.interface).not.toHaveProperty("feedback");
+    expect(lc.interface?.["generalChatRetention"]).toBe(config.chatHistory.retentionDays * 24);
+    // 一時チャットは通常の会話より長く残さない
+    expect(lc.interface?.["temporaryChatRetention"]).toBeLessThanOrEqual(config.chatHistory.retentionDays * 24);
   });
 
   it("librechat.env.example の OpenID 設定は realm のクライアント librechat と overlay の Keycloak にそろい、値はダミーだけ", async () => {
@@ -767,16 +774,16 @@ describe("deploy/compose の LibreChat overlay(T-021、ADR-018)", () => {
     // ブラウザのログイン(認可コード)だけ。パスワードグラントは開発用の e2e-cli に限る
     expect(client?.directAccessGrantsEnabled).toBe(false);
     expect(client?.implicitFlowEnabled).toBe(false);
-    // リダイレクト先はコールバックの完全一致だけ(ワイルドカードを使わない)。LibreChat v0.8.7 は
+    // リダイレクト先はコールバックの完全一致だけ(ワイルドカードを使わない)。LibreChat v0.8.9 は
     // DOMAIN_SERVER + OPENID_CALLBACK_URL を redirect_uri に使う(api/strategies/openidStrategy.js)
     const callback = `${env["DOMAIN_SERVER"]}${env["OPENID_CALLBACK_URL"]}`;
     expect(client?.redirectUris).toEqual([callback]);
-    // ログアウト後の戻り先も完全一致の1つだけ。v0.8.7 は OPENID_POST_LOGOUT_REDIRECT_URI、未設定なら
+    // ログアウト後の戻り先も完全一致の1つだけ。v0.8.9 は OPENID_POST_LOGOUT_REDIRECT_URI、未設定なら
     // DOMAIN_CLIENT + /login を送る(api/server/controllers/auth/LogoutController.js)
     const postLogout = env["OPENID_POST_LOGOUT_REDIRECT_URI"] ?? `${env["DOMAIN_CLIENT"]}/login`;
     expect(client?.attributes?.["post.logout.redirect.uris"]).toBe(postLogout);
     expect([callback, postLogout].join(" ")).not.toContain("*");
-    // 認可コードフローは PKCE(S256)必須。LibreChat 側も明示する(v0.8.7 の openid-client 6.5.0 は
+    // 認可コードフローは PKCE(S256)必須。LibreChat 側も明示する(v0.8.9 の openid-client 6.5.0 は
     // この値によらず常に S256 のコードチャレンジを送る)
     expect(client?.attributes?.["pkce.code.challenge.method"]).toBe("S256");
     expect(env["OPENID_USE_PKCE"]).toBe("true");
