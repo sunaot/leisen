@@ -452,8 +452,7 @@ server {
 - イメージのレジストリ配布・署名、ベースイメージのダイジェスト固定(`deploy/Dockerfile` の
   `ARG NODE_IMAGE`)は未整備
 - 検索バックエンド(profile `search-backend`)は T-016 の PoC で選定後に定義する
-- LibreChat overlay の制約(👍👎 と feedback の連携なし、進捗のストリーミングなし、LibreChat v0.8.7 では通常の
-  会話と一時チャットの保持期限を分けられない等)は [docs/ui-librechat.md](ui-librechat.md)「未実装・制約」
+- LibreChat overlay の制約(👍👎 と feedback の連携なし、進捗のストリーミングなし等)は [docs/ui-librechat.md](ui-librechat.md)「未実装・制約」
 
 ## 9. アップグレード手順(骨子)
 

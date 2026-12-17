@@ -180,7 +180,7 @@ services:
       - ALL
 
   mongodb:
-    # LibreChat v0.8.7 の docker-compose.yml と同じ版に固定する。ホストへは公開せず、
+    # LibreChat v0.8.9 の docker-compose.yml と同じ版に固定する。ホストへは公開せず、
     # librechat だけが使う(認証なし。上流の構成と同じ)
     image: mongo:8.0.20
     # LibreChat 専用の内部ネットワークだけに置く。default ネットワークに属さないため、
@@ -199,10 +199,13 @@ services:
       start_period: 10s
 
   librechat:
-    # LibreChat の安定版(v0.8.7、2026-06-23)に固定する。rc(v0.8.8-rc*)は使わない。
+    # LibreChat の安定版(v0.8.9)に固定する。rc は使わない。v0.8.8 以降は、OAuth の MCP サーバーへの
+    # ツール呼び出しが 401 を受けるとトークンを更新して 1 回だけ再試行する。Gateway の認可サーバーを
+    # 使う構成では、Orchestrator が残り時間の足りないトークンを 401 で断り、この更新を前提にする
+    # (ADR-022 追補 2026-11-15)。v0.8.7 は更新も再試行もせず、2 回目以降の質問が失敗しうる。
     # 上流の compose は registry.librechat.ai 経由の同じイメージ(librechat-ai/librechat)を参照する。
     # 版を上げるときは librechat.yaml の version と保持期間の項目(docs/ui-librechat.md)を見直す
-    image: ghcr.io/librechat-ai/librechat:v0.8.7
+    image: ghcr.io/librechat-ai/librechat:v0.8.9
     depends_on:
       mongodb:
         condition: service_healthy

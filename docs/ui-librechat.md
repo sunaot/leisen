@@ -70,7 +70,7 @@ Gateway(:8787)─(イントロスペクション)→ Keycloak(http://keycloak:80
 | サービス | 内容 |
 |---|---|
 | `orchestrator` | `leisen-ask serve`。gateway と同じイメージを別エントリポイントで動かす。`127.0.0.1:8790` |
-| `librechat` | LibreChat v0.8.7(安定版に固定)。`127.0.0.1:3080` |
+| `librechat` | LibreChat v0.8.9(安定版に固定。v0.8.8 以降が必要な理由は [1.6](#16-トラブルシュート))。`127.0.0.1:3080` |
 | `mongodb` | LibreChat の保存先(会話履歴・利用者)。ホストへは公開せず、librechat と共有する内部ネットワーク `librechat-internal` だけに置く(他のコンテナからは届かない) |
 | `keycloak-tls` | Keycloak の前段の TLS 終端(Caddy のローカル CA)。`127.0.0.1:8443`([1.3](#13-keycloaklocalhost-と証明書)) |
 
@@ -217,19 +217,23 @@ ADR-013 §3 に従う)。
 
 LibreChat は会話を MongoDB に保存する。overlay の設定(`librechat.yaml` / `librechat.env`):
 
-| 設定 | 値 | 意味(LibreChat v0.8.7) |
+| 設定 | 値 | 意味(LibreChat v0.8.9) |
 |---|---|---|
 | `interface.retentionMode` | `all` | 一時チャットに限らず、すべての会話・メッセージに保持期限を付ける |
-| `interface.temporaryChatRetention` | `2160`(時間) | 保持期限。90 日 = deployment.yaml の `chatHistory.retentionDays`(ADR-013 §4)。保存・更新のたびに付け直され、期限を過ぎると MongoDB が削除する |
+| `interface.generalChatRetention` | `2160`(時間) | 通常の会話の保持期限。90 日 = deployment.yaml の `chatHistory.retentionDays`(ADR-013 §4)。期限を過ぎると MongoDB が削除する |
+| `interface.temporaryChatRetention` | `24`(時間) | 一時チャットの保持期限(1 日) |
 | `ALLOW_SHARED_LINKS` | `false` | 会話の共有リンクを作らせない。回答は質問者本人の権限で検索した結果で、他人に見せるとソース側の認可を迂回する(threat-model TM-G4) |
 | `DEBUG_LOGGING` | `false` | 会話の内容を含みうるデバッグログをファイルに書かない |
 
-- **v0.8.7 では通常の会話と一時チャットの保持期限を分けられない**(上の 2160 時間が両方に効く)。
-  通常の会話の期限 `interface.generalChatRetention` と 👍👎 の表示の切り替え `interface.feedback` は
-  **v0.8.8 以降で設定できる**(設定 version 1.3.16 以降。2026-09-28 時点では rc のみ)。v0.8.7 では書いても
-  黙って無視されるため、overlay には入れていない(ADR-018「人間に確認してほしい点」4 の想定との差)。v0.8.8 の
-  安定版に上げるときに、イメージの版・`version` と合わせて `generalChatRetention: 2160`(通常の会話 90 日)と
-  `temporaryChatRetention: 24`(一時チャット 1 日)に分ける
+- 通常の会話と一時チャットの保持期限は v0.8.8 以降で分けられる(設定 version 1.3.16 以降)。v0.8.9 に上げたときに
+  (2026-12-15)、予定どおり `generalChatRetention: 2160` と `temporaryChatRetention: 24` に分けた
+  (ADR-018「人間に確認してほしい点」4 の想定)。`generalChatRetention` を書かないと、通常の会話にも
+  `temporaryChatRetention` が効く(v0.8.7 と同じ挙動)
+- v0.8.9 で通常の会話に付く期限は、保存のたびに付け直す場合と、最初の保存のときだけ付ける場合がある
+  (リクエストが一時チャットかどうかを明示するかによる。`packages/data-schemas/src/methods/message.ts`)。
+  後者は最初の保存から 90 日で消えるので、保持期間より長く残ることはない
+- 👍👎 の表示の切り替え `interface.feedback`(v0.8.8 以降)は overlay に入れていない(feedback との連携が
+  未実装のため。[未実装・制約](#未実装制約))
 - 一時チャットも保持期限までは DB に残る(最短 1 時間)
 - **Slack を有効にする場合**: deployment.yaml で Slack のソースが有効だと `orchestrator` は起動を拒否する
   (終了コード 1。理由は orchestrator の起動ログに出る)。有効にするには次をすべて行う
@@ -239,9 +243,8 @@ LibreChat は会話を MongoDB に保存する。overlay の設定(`librechat.ya
   2. `docker-compose.librechat.yml` の orchestrator の `command` に `--allow-non-persistable-sources` を足す
      (起動ログに WARNING が出て、`ask` の `structuredContent.retentionClass` が `non_persistable` になる。
      LibreChat はこの値を読まない)
-  3. LibreChat の保持を最短にする: v0.8.7 は `retentionMode: all` のまま `temporaryChatRetention: 1`
-     (すべての会話が 1 時間で消える。一時チャットの強制に相当)。v0.8.8 以降は `generalChatRetention` も
-     同じく短くする
+  3. LibreChat の保持を最短にする: `retentionMode: all` のまま `generalChatRetention: 1` と
+     `temporaryChatRetention: 1`(すべての会話が 1 時間で消える。一時チャットの強制に相当)
   4. `DEBUG_LOGGING=false` と `ALLOW_SHARED_LINKS=false` を保つ
 
 ### 1.5 セキュリティ上の注意
@@ -249,16 +252,16 @@ LibreChat は会話を MongoDB に保存する。overlay の設定(`librechat.ya
 - **直接転送は、Orchestrator を運用者が信頼できる場合に限る。** LibreChat は
   `{{LIBRECHAT_OPENID_ACCESS_TOKEN}}` の転送を「信頼できる MCP サーバーにだけ使う」よう注意している。
   Orchestrator は Gateway と同じ運用者が同じ信頼境界で動かす前提(ADR-018 決定4・8)。第三者の MCP
-  サーバーにこのプレースホルダを書かない(v0.8.7 は `librechat.yaml` に定義したサーバーでだけ展開し、
+  サーバーにこのプレースホルダを書かない(v0.8.9 は `librechat.yaml` に定義したサーバーでだけ展開し、
   利用者が追加したサーバーでは展開しない)
 - **UI 側の LLM が呼べる外部のツールは Orchestrator だけにする**(threat-model TM-I2 / TM-I3)。
-  `librechat.yaml` で次の 3 つを設定している(挙動は LibreChat v0.8.7 のソースで確認):
+  `librechat.yaml` で次の 3 つを設定している(挙動は LibreChat v0.8.7 のソースで確認し、v0.8.9 で確認し直した):
 
   | 設定 | 値 | 効果 |
   |---|---|---|
-  | `interface.mcpServers` | `use: true`、`create: false`、`share: false`、`public: false` | 利用者は Leisen を使えるが、MCP サーバーを追加・共有できない。起動のたびに USER・ADMIN の両ロールへ適用される(書かない場合のロールの既定値は、USER が追加不可、ADMIN が追加・共有可) |
+  | `interface.mcpServers` | `use: true`、`create: false`、`share: false`、`public: false`、`configureObo: false` | 利用者は Leisen を使えるが、MCP サーバーを追加・共有できず、OBO のトークン交換も設定できない。起動のたびに USER・ADMIN の両ロールへ適用される(書かない場合のロールの既定値は、USER が追加不可、ADMIN が追加・共有・OBO の設定可) |
   | `mcpSettings.allowedDomains` | `http://orchestrator:8790`(Leisen の `url` の origin) | MCP の接続先の許可リスト。`librechat.yaml` に定義したサーバーも利用者が追加したサーバーも、スキーム・ホスト・ポートが一致する接続先にしか接続しない |
-  | `endpoints.agents.capabilities` | v0.8.7 の既定の一覧から `actions`・`web_search`・`execute_code` を除いたもの | エージェント(MCP サーバーを選んだ通常の会話も内部ではエージェント)が、利用者の定義した外部 API(Actions)と Web 検索・コード実行の外部サービス(利用者が自分のキーや URL を入れて使える)を呼ばない。UI にも出ない |
+  | `endpoints.agents.capabilities` | v0.8.7 の既定の一覧から `actions`・`web_search`・`execute_code` と、v0.8.9 で廃止された `chain` を除いたもの(v0.8.9 の既定に増えた `memory`・`ask_user_question` は見直していないので足していない) | エージェント(MCP サーバーを選んだ通常の会話も内部ではエージェント)が、利用者の定義した外部 API(Actions)と Web 検索・コード実行の外部サービス(利用者が自分のキーや URL を入れて使える)を呼ばない。UI にも出ない |
 
   - `mcpSettings.allowedAddresses` は**私設 IP 宛ての SSRF 防御の例外**にすぎず、接続先の制限にはならない。
     `allowedDomains` が未設定だと LibreChat は私設 IP・localhost・内部向けの名前だけを拒否し、公開ホストへは
@@ -308,6 +311,7 @@ LibreChat は会話を MongoDB に保存する。overlay の設定(`librechat.ya
 | 症状 | 原因と対処 |
 |---|---|
 | ツールの呼び出しが 401 で失敗する | 転送したトークンの失効(クライアント `librechat` は 15 分)か、LibreChat のセッション切れ。ログアウトして再ログインし、質問を送り直す。`OPENID_REUSE_TOKENS=true` でないとトークンが転送されない |
+| 1 回目の質問は答えるが、2 回目以降が `a valid bearer session token is required`(401)で失敗する | Gateway の認可サーバーを使う構成(`requiresOAuth: true`)で、LibreChat が v0.8.7 以前。Orchestrator は `ask` の前にトークンの残り時間(探索の時間上限 + 90 秒)を確かめ、足りなければ 401 を返してクライアントに更新させる(ADR-022 追補 2026-11-15)。v0.8.7 は 401 を受けてもトークンを更新せず、ツール呼び出しも再試行しない(期限切れになるまで失敗し続ける)。v0.8.8 以降は更新して 1 回だけ再試行する。Gateway の監査の `credential_event` に `token_exchanged` / `failure` / `subject_expires_soon` があればこれに当たる。LibreChat を v0.8.8 以降にし、`gateway.authorizationServer.accessTokenTtlSec` と IdP のアクセストークンの期限を run に要る時間より長くする([personal-auth.md](personal-auth.md)) |
 | ツールの呼び出しが 503 で失敗する | Orchestrator から Gateway(または Gateway から Keycloak)に届かない。`docker compose ps` で gateway / keycloak が healthy か確かめる |
 | ログインボタンがない・ログイン開始が 500 になる | LibreChat が起動時に OpenID のディスカバリに失敗した(ディスカバリは起動時に1回だけ)。`docker compose logs librechat` の `[openidStrategy]` を見る。多い原因は keycloak-tls の証明書を信頼できない(`NODE_EXTRA_CA_CERTS`)・http の発行者・`OPENID_ISSUER` の誤記。直したら `docker compose restart librechat` |
 | ブラウザで keycloak.localhost が開けない | 名前が解決できない → hosts に `127.0.0.1 keycloak.localhost`。証明書の警告 → [1.3](#13-keycloaklocalhost-と証明書) |
@@ -413,8 +417,7 @@ leisen_mcp '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"feed
   (`librechat.yaml` の `timeout: 300000` = 5 分)
 - 出典の保証はツール境界まで。UI 側の LLM が出典を落とす・言い換える可能性は残る(評価ハーネス T-008 で
   UI 経由でも出典が保たれるかを測る。T-021 残課題)
-- LibreChat v0.8.7 では通常の会話と一時チャットの保持期限を分けられない([1.4](#14-履歴の保持と不変条件7))。
-  利用者本人による会話のエクスポート(LibreChat の機能)は止めていない
+- 利用者本人による会話のエクスポート(LibreChat の機能)は止めていない
 - Keycloak の TLS 終端(keycloak-tls)とローカル CA は評価用。実運用の IdP は導入先の TLS 構成で公開する
 - Gateway は aud / azp をまだ検証しない(セキュリティレビュー R1)。realm 側の audience マッパーは準備だけ
 - この overlay の起動は CI の `reference-deploy` ジョブが確かめる(イメージのビルド、orchestrator の
@@ -435,3 +438,16 @@ leisen_mcp '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"feed
   MCP の接続先判定(`packages/api/src/auth/domain.ts`)をそのまま動かした照合までを確認した。コンテナでの
   起動とスモークは CI の `reference-deploy` で確かめる。PKCE を必須にした realm でのブラウザのログインは
   手元で人が確かめる(スモークは LibreChat のリダイレクトまでで、Keycloak の画面には進まない)
+- LibreChat を v0.8.7 から v0.8.9 に上げた(2026-12-15)。理由は、v0.8.7 がツール呼び出しの 401 でトークンを
+  更新せず再試行もしないため、Gateway の認可サーバーを使う構成で 2 回目以降の質問が失敗したこと
+  ([1.6](#16-トラブルシュート))。v0.8.9 のソース(タグ v0.8.9)で、ツール呼び出しの 401 での更新と再試行、
+  `librechat.yaml` の各項目(MCP サーバーの権限、`mcpSettings.allowedDomains`、本人トークンのプレースホルダの
+  展開範囲、`serverInstructions`、エージェントの機能、保持期限)の挙動、OpenID のリダイレクト先・ログアウト後の
+  戻り先、openid-client の版(6.5.0 のまま)、MongoDB の版(8.0.20 のまま)を確かめ、`librechat.yaml` を
+  v0.8.9 の設定スキーマ(`librechat-data-provider` 0.8.531)で検証した。v0.8.9 の既定で増えたエージェントの
+  機能(`memory`・`ask_user_question`)とインターフェースの新しい項目(リモートエージェント、スケジュール等)は
+  見直していない。コンテナでの起動とスモークは CI の `reference-deploy`、ブラウザでのログインから ask・
+  feedback までの通しと、2 回目以降の質問が通ることは手元で人が確かめる
+- 評価ハーネスの LibreChat の再現(`dev-search-eval --ui-prompt librechat`、
+  `packages/orchestrator/src/search-eval/librechat-ui.ts`)は v0.8.7 のソースに合わせたままで、v0.8.9 との差は
+  確かめていない
